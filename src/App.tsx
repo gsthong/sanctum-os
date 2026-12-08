@@ -12,11 +12,13 @@ import { Waybar } from './components/shell/Waybar';
 import { WindowManager } from './components/shell/WindowManager';
 import { useOsStore } from './store/osStore';
 
+const baseRoot = import.meta.env.BASE_URL.replace(/\/+$/, '');
+
 function isPlainLocation() {
   if (typeof window === 'undefined') return false;
   const path = window.location.pathname.replace(/\/+$/, '');
   const search = new URLSearchParams(window.location.search);
-  return path === '/plain' || search.get('plain') === '1';
+  return path === `${baseRoot}/plain` || path.endsWith('/plain') || search.get('plain') === '1';
 }
 
 export default function App() {
@@ -74,7 +76,7 @@ export default function App() {
   }, [openApp, plainMode, setWorkspace, stage, togglePalette, toggleTiling]);
 
   const navigatePlain = (enable: boolean) => {
-    const targetUrl = enable ? '/plain' : '/';
+    const targetUrl = enable ? `${baseRoot}/plain` : `${baseRoot || ''}/`;
     window.history.pushState({}, '', targetUrl);
     setPlainMode(enable);
   };

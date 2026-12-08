@@ -4,7 +4,8 @@ import { PROJECTS } from '../../data/projects';
 
 export function CvApp() {
   const openPlain = () => {
-    window.history.pushState({}, '', '/plain');
+    const baseRoot = import.meta.env.BASE_URL.replace(/\/+$/, '');
+    window.history.pushState({}, '', `${baseRoot}/plain`);
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
 
