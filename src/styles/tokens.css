@@ -1,0 +1,40 @@
+:root,
+:root[data-rice="sanctum"] {
+  --void: #04050a;
+  --surface: #0a0c12;
+  --surface-2: #11141e;
+  --surface-glass: rgba(10, 12, 18, 0.88);
+  --line: #1e2230;
+  --line-strong: #2e3448;
+
+  --text: #e8e6df;
+  --dim: #7e8496;
+  --muted: #555b6d;
+
+  --gold: #c8a04c;
+  --gold-soft: rgba(200, 160, 76, 0.16);
+  --neon: #00e5ff;
+  --neon-soft: rgba(0, 229, 255, 0.14);
+
+  --ok: #34f5a0;
+  --warn: #ffb020;
+  --danger: #ff2d55;
+
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-editorial: 'Cinzel', Georgia, serif;
+  --font-jp: 'Noto Serif JP', serif;
+
+  --radius-win: 2px;
+  --glow-focus: 0 0 12px rgba(200, 160, 76, 0.18), 0 0 28px rgba(0, 229, 255, 0.08);
+}
+
+/* Future rice stubs (M3 / M4) */
+:root[data-rice="ultrakill"] {
+  --gold: #ff2d55;
+  --neon: #ff5722;
+}
+
+:root[data-rice="specimen"] {
+  --gold: #c6ff3d;
+  --neon: #b3122b;
+}
