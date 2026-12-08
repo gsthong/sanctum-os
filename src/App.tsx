@@ -1,11 +1,111 @@
+import { useEffect, useState } from 'react';
+import { DitherBackdrop } from './components/bg/DitherBackdrop';
+import { CathedralGatePortal } from './components/entry/CathedralGatePortal';
+import { HyprlockScreen } from './components/entry/HyprlockScreen';
+import { InvocationBoot } from './components/entry/InvocationBoot';
+import { PlainPortfolio } from './components/plain/PlainPortfolio';
+import { CommandPalette } from './components/shell/CommandPalette';
+import { MobileShell } from './components/shell/MobileShell';
+import { SanctumDock } from './components/shell/SanctumDock';
+import { ToastStack } from './components/shell/ToastStack';
+import { Waybar } from './components/shell/Waybar';
+import { WindowManager } from './components/shell/WindowManager';
+import { useOsStore } from './store/osStore';
+
+function isPlainLocation() {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname.replace(/\/+$/, '');
+  const search = new URLSearchParams(window.location.search);
+  return path === '/plain' || search.get('plain') === '1';
+}
+
 export default function App() {
+  const stage = useOsStore((s) => s.stage);
+  const openApp = useOsStore((s) => s.openApp);
+  const togglePalette = useOsStore((s) => s.togglePalette);
+  const toggleTiling = useOsStore((s) => s.toggleTiling);
+  const setWorkspace = useOsStore((s) => s.setWorkspace);
+
+  const [plainMode, setPlainMode] = useState(isPlainLocation);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    const onPopState = () => setPlainMode(isPlainLocation());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Global desktop keyboard shortcuts (browser-safe: Ctrl+K, Alt+Enter, Alt+T, Alt+1/2/3)
+  useEffect(() => {
+    if (plainMode || stage !== 'desktop') return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        togglePalette();
+        return;
+      }
+      if (e.altKey && e.key === 'Enter') {
+        e.preventDefault();
+        openApp('terminal');
+        return;
+      }
+      if (e.altKey && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        toggleTiling();
+        return;
+      }
+      if (e.altKey && (e.key === '1' || e.key === '2' || e.key === '3')) {
+        e.preventDefault();
+        setWorkspace(Number(e.key) as 1 | 2 | 3);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [openApp, plainMode, setWorkspace, stage, togglePalette, toggleTiling]);
+
+  const navigatePlain = (enable: boolean) => {
+    const targetUrl = enable ? '/plain' : '/';
+    window.history.pushState({}, '', targetUrl);
+    setPlainMode(enable);
+  };
+
+  if (plainMode) {
+    return <PlainPortfolio onExitPlain={() => navigatePlain(false)} />;
+  }
+
   return (
-    <main className="min-h-screen bg-[var(--void)] text-[var(--text)] flex items-center justify-center p-6">
-      <div className="border border-[var(--line)] bg-[var(--surface)] p-6 max-w-md w-full">
-        <p className="text-xs tracking-widest text-[var(--gold)] uppercase">SANCTUM OS // INIT</p>
-        <h1 className="font-editorial text-2xl mt-2">Vo Hoang Thong (Hexx)</h1>
-        <p className="text-xs text-[var(--dim)] mt-2">Core scaffold ready.</p>
-      </div>
-    </main>
+    <div className="relative w-full h-full overflow-hidden">
+      <DitherBackdrop />
+
+      {stage === 'lock' && <HyprlockScreen onOpenPlain={() => navigatePlain(true)} />}
+      {stage === 'portal' && <CathedralGatePortal />}
+      {stage === 'boot' && <InvocationBoot />}
+
+      {stage === 'desktop' && (
+        <>
+          {isMobile ? (
+            <MobileShell onOpenPlain={() => navigatePlain(true)} />
+          ) : (
+            <>
+              <Waybar onOpenPlain={() => navigatePlain(true)} />
+              <SanctumDock />
+              <WindowManager />
+              <CommandPalette onOpenPlain={() => navigatePlain(true)} />
+            </>
+          )}
+          <ToastStack />
+        </>
+      )}
+    </div>
   );
 }
