@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DitherBackdrop } from './components/bg/DitherBackdrop';
-import { CathedralGatePortal } from './components/entry/CathedralGatePortal';
-import { HyprlockScreen } from './components/entry/HyprlockScreen';
+import { SystemTransition } from './components/entry/SystemTransition';
+import { WorkstationEntry } from './components/entry/WorkstationEntry';
 import { InvocationBoot } from './components/entry/InvocationBoot';
 import { PlainPortfolio } from './components/plain/PlainPortfolio';
 import { CommandPalette } from './components/shell/CommandPalette';
@@ -87,10 +87,10 @@ export default function App() {
 
   return (
     <div className="relative w-full h-full overflow-hidden">
-      <DitherBackdrop />
+      {stage === 'desktop' && <DitherBackdrop />}
 
-      {stage === 'lock' && <HyprlockScreen onOpenPlain={() => navigatePlain(true)} />}
-      {stage === 'portal' && <CathedralGatePortal />}
+      {stage === 'lock' && <WorkstationEntry onOpenPlain={() => navigatePlain(true)} />}
+      {stage === 'portal' && <SystemTransition />}
       {stage === 'boot' && <InvocationBoot />}
 
       {stage === 'desktop' && (

@@ -4,9 +4,9 @@ import { useOsStore } from '../../store/osStore';
 const BOOT_LINES = [
   { status: 'OK', text: 'Mounted /home/hexx (Arch Linux x86_64)' },
   { status: 'OK', text: 'Started sanctum-compositor.service (Hyprland tiling)' },
-  { status: 'OK', text: 'Loaded codex.target — ICAART 2027 · VANJ 2025 · iTwin Lab' },
-  { status: 'OK', text: 'Indexed 9 litany repositories & 4 technical field notes' },
-  { status: 'WARN', text: 'taste.service: unusually opinionated (rice: sanctum)' },
+  { status: 'OK', text: 'Mounted projects, research, and field notes' },
+  { status: 'OK', text: 'Started WebGL wireframe renderer' },
+  { status: 'OK', text: 'Guest session ready. No password required.' },
   { status: 'OK', text: 'Reached target SANCTUM Desktop — welcome, visitor' },
 ];
 
@@ -46,7 +46,7 @@ export function InvocationBoot() {
       <div className="w-full max-w-2xl border border-[var(--line)] bg-[var(--surface)] p-6">
         <div className="flex items-center justify-between border-b border-[var(--line)] pb-3 mb-4">
           <span className="text-xs tracking-[0.22em] text-[var(--gold)] uppercase">
-            INVOCATION // SYSTEMD BOOT
+            sanctum / boot.log
           </span>
           <button
             type="button"
