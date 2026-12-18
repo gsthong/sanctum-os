@@ -63,19 +63,26 @@ try {
   await mkdir(screenshots, { recursive: true });
   await send('Runtime.enable');
   await send('Page.enable');
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    (() => {
+    window.__wireframePixels = false;
+    const original = WebGLRenderingContext.prototype.drawArrays;
+    WebGLRenderingContext.prototype.drawArrays = function(...args) {
+      original.apply(this, args);
+      if (!window.__wireframePixels) {
+        const pixels = new Uint8Array(this.drawingBufferWidth * this.drawingBufferHeight * 4);
+        this.readPixels(0,0,this.drawingBufferWidth,this.drawingBufferHeight,this.RGBA,this.UNSIGNED_BYTE,pixels);
+        window.__wireframePixels = pixels.some((value, i) => i % 4 !== 3 && value > 0);
+      }
+    };
+    })();
+  ` });
   await viewport(1440, 1000);
   await navigate();
   await wait('document.querySelector(".screen-output")?.innerText.includes("projects mounted")');
   assert.equal(await evaluate('document.querySelector(".wireframe-scene").dataset.renderer'), 'webgl');
-  const pixels = await evaluate(`(() => {
-    const canvas = document.querySelector('.wireframe-scene canvas');
-    const gl = canvas.getContext('webgl');
-    const data = new Uint8Array(canvas.width * canvas.height * 4);
-    gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,data);
-    return data.some((value, i) => i % 4 !== 3 && value > 0);
-  })()`);
-  // Drawing-buffer reads can clear between frames, so renderer/geometry checks are authoritative.
-  console.log('WebGL scene initialized; sampled visible pixels:', pixels);
+  await wait('window.__wireframePixels === true');
+  console.log('WebGL scene rendered visible pixels.');
   await noOverflow();
   await screenshot('entry-desktop');
   await click('.primary-button');
@@ -84,6 +91,22 @@ try {
   await screenshot('desktop');
   await click('button[aria-label="Open projects"]');
   await wait('document.querySelector(".sanctum-window")?.innerText.includes("RetainOps")');
+  const before = await evaluate('document.querySelector(".sanctum-window").getBoundingClientRect().toJSON()');
+  const drag = { x: before.x + 110, y: before.y + 20 };
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...drag });
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...drag, button: 'left', clickCount: 1 });
+  await pause(80);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: drag.x + 45, y: drag.y + 25, button: 'left', buttons: 1 });
+  await pause(80);
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: drag.x + 45, y: drag.y + 25, button: 'left', clickCount: 1 });
+  await wait(`document.querySelector('.sanctum-window').getBoundingClientRect().x > ${before.x + 20}`);
+  await click('.sanctum-window button[aria-label^="Minimize "]');
+  await wait('document.querySelectorAll(".sanctum-window").length === 0');
+  await click('button[aria-label="Open projects"]');
+  await wait('document.querySelector(".sanctum-window") !== null');
+  await click('.sanctum-window button[aria-label^="Maximize "]');
+  await wait('document.querySelector(".sanctum-window").getBoundingClientRect().width > innerWidth - 50');
+  await click('.sanctum-window button[aria-label^="Restore "]');
   await screenshot('projects');
   await click('button[aria-label^="Close projects/"]');
   await click('button[aria-label="Open term"]');
@@ -101,6 +124,7 @@ try {
   await wait('document.querySelector(".terminal-app") !== null');
   await click('button[aria-label="Open command palette"]');
   await wait("document.querySelector('[role=\"dialog\"]') !== null");
+  assert.ok(await evaluate('document.querySelector("[role=dialog]").contains(document.activeElement)'), 'Palette focus is inside the dialog');
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape' });
   await wait("document.querySelector('[role=\"dialog\"]') === null");
   await click('button[aria-label^="Close kitty"]');
@@ -134,7 +158,7 @@ try {
   await wait('document.querySelector(".mobile-shell") !== null');
   assert.equal(await evaluate('document.querySelector(".system-transition") === null'), true);
   await viewport(1280, 800);
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: `const original = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function(type,...args) { return type.includes('webgl') ? null : original.call(this,type,...args); };` });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const original = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function(type,...args) { return type.includes('webgl') ? null : original.call(this,type,...args); }; })();` });
   await navigate();
   await wait('document.querySelector(".wireframe-scene")?.dataset.renderer === "canvas"');
   await screenshot('canvas-fallback');

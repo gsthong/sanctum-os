@@ -126,8 +126,9 @@ export function WireframeScene({ className = '', floor = true }: WireframeSceneP
     let last = 0;
     let time = 0;
     let visible = true;
+    let contextLost = false;
     const render = (now: number) => {
-      if (!document.hidden && visible && now - last >= 40) {
+      if (!document.hidden && visible && !contextLost && now - last >= 40) {
         time = motion.matches ? 0 : now;
         draw(time);
         last = now;
@@ -139,20 +140,20 @@ export function WireframeScene({ className = '', floor = true }: WireframeSceneP
       const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.max(1, Math.floor(bounds.width * ratio));
       canvas.height = Math.max(1, Math.floor(bounds.height * ratio));
-      draw(time);
+      if (!contextLost) draw(time);
     };
     const onMotion = () => {
       cancelAnimationFrame(frame);
-      draw(motion.matches ? 0 : time);
-      if (!motion.matches) frame = requestAnimationFrame(render);
+      if (!contextLost) draw(motion.matches ? 0 : time);
+      if (!motion.matches && !contextLost) frame = requestAnimationFrame(render);
     };
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(host);
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
     observer.observe(host);
-    const onContextLost = (event: Event) => { event.preventDefault(); cancelAnimationFrame(frame); host.dataset.renderer = 'unavailable'; };
+    const onContextLost = (event: Event) => { event.preventDefault(); contextLost = true; cancelAnimationFrame(frame); host.dataset.renderer = 'unavailable'; };
     const onContextRestored = () => {
-      if (initializeGL()) { host.dataset.renderer = 'webgl'; resize(); onMotion(); }
+      if (initializeGL()) { contextLost = false; host.dataset.renderer = 'webgl'; resize(); onMotion(); }
     };
     canvas.addEventListener('webglcontextlost', onContextLost);
     canvas.addEventListener('webglcontextrestored', onContextRestored);
