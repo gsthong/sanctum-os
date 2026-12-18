@@ -6,6 +6,7 @@ import {
   BookOpen,
   FileText,
   FolderTree,
+  Home,
   Layers,
   MoreHorizontal,
   NotebookPen,
@@ -22,13 +23,14 @@ import { ProfileApp } from '../apps/ProfileApp';
 import { ProjectsApp } from '../apps/ProjectsApp';
 import { ResearchApp } from '../apps/ResearchApp';
 import { TerminalApp } from '../apps/TerminalApp';
+import { DesktopHome } from './DesktopHome';
 
 interface MobileShellProps {
   onOpenPlain: () => void;
 }
 
-const PRIMARY_TABS: Array<{ id: AppId; label: string; icon: typeof User }> = [
-  { id: 'profile', label: 'About', icon: User },
+const PRIMARY_TABS: Array<{ id: AppId | 'home'; label: string; icon: typeof User }> = [
+  { id: 'home', label: 'Home', icon: Home },
   { id: 'litany', label: 'Projects', icon: Layers },
   { id: 'codex', label: 'Research', icon: BookOpen },
   { id: 'blog', label: 'Blog', icon: NotebookPen },
@@ -36,6 +38,7 @@ const PRIMARY_TABS: Array<{ id: AppId; label: string; icon: typeof User }> = [
 ];
 
 const MORE_APPS: Array<{ id: AppId; label: string; icon: typeof Award }> = [
+  { id: 'profile', label: 'About / Vo Hoang Thong', icon: User },
   { id: 'relics', label: 'Awards & Leadership', icon: Award },
   { id: 'btop', label: 'btop Telemetry', icon: Activity },
   { id: 'files', label: 'Virtual Files (/home/hexx)', icon: FolderTree },
@@ -49,6 +52,8 @@ export function MobileShell({ onOpenPlain }: MobileShellProps) {
 
   const renderMobileApp = () => {
     switch (mobileTab) {
+      case 'home':
+        return <div className="mobile-desktop"><DesktopHome /></div>;
       case 'profile':
         return <ProfileApp />;
       case 'litany':
@@ -73,13 +78,13 @@ export function MobileShell({ onOpenPlain }: MobileShellProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-20 flex flex-col bg-[var(--void)]/95 overflow-hidden">
+    <div className="mobile-shell fixed inset-0 z-20 flex flex-col bg-[var(--void)]/95 overflow-hidden">
       {/* Compact Arch Mobile Header */}
       <header className="h-11 px-3 border-b border-[var(--line)] bg-[#06080E] flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rotate-45 bg-[var(--gold)]" />
           <span className="text-xs font-semibold tracking-wider text-[var(--text)]">
-            SANCTUM // {mobileTab.toUpperCase()}
+            sanctum / {mobileTab === 'litany' ? 'projects' : mobileTab === 'codex' ? 'research' : mobileTab}
           </span>
         </div>
         <button
@@ -87,13 +92,13 @@ export function MobileShell({ onOpenPlain }: MobileShellProps) {
           onClick={onOpenPlain}
           className="inline-flex items-center gap-1 px-2 py-1 border border-[var(--gold)]/60 bg-[var(--gold-soft)] text-[10px] text-[var(--gold)]"
         >
-          <span>PLAIN CV</span>
+          <span>Résumé</span>
           <ArrowUpRight className="w-3 h-3" />
         </button>
       </header>
 
       {/* Active Full-Screen App */}
-      <main className="flex-1 min-h-0 overflow-hidden relative">
+      <div className="flex-1 min-h-0 overflow-hidden relative" role="region" aria-label="Active application">
         {renderMobileApp()}
 
         {moreOpen && (
@@ -125,7 +130,7 @@ export function MobileShell({ onOpenPlain }: MobileShellProps) {
             </div>
           </div>
         )}
-      </main>
+      </div>
 
       {/* Bottom Tab Navigation */}
       <nav
@@ -138,6 +143,7 @@ export function MobileShell({ onOpenPlain }: MobileShellProps) {
             <button
               key={id}
               type="button"
+              aria-current={active ? 'page' : undefined}
               onClick={() => {
                 setMobileTab(id);
                 setMoreOpen(false);

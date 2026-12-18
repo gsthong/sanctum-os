@@ -39,57 +39,16 @@ export const APP_META: Record<
   AppId,
   { title: string; label: string; defaultW: number; defaultH: number }
 > = {
-  profile: { title: 'about // NeurOmap — Vo Hoang Thong', label: 'profile', defaultW: 680, defaultH: 560 },
-  litany: { title: 'litany // Selected Projects & Repos', label: 'litany', defaultW: 720, defaultH: 580 },
-  codex: { title: 'codex // Research & iTwin Lab', label: 'codex', defaultW: 660, defaultH: 520 },
+  profile: { title: 'about.md - Vo Hoang Thong', label: 'about', defaultW: 740, defaultH: 560 },
+  litany: { title: 'projects/ - Selected work', label: 'projects', defaultW: 800, defaultH: 580 },
+  codex: { title: 'research/ - iTwin Lab', label: 'research', defaultW: 740, defaultH: 560 },
   blog: { title: 'field-notes // Technical Blog', label: 'blog', defaultW: 760, defaultH: 560 },
-  relics: { title: 'relics // Honors & Leadership', label: 'relics', defaultW: 620, defaultH: 480 },
+  relics: { title: 'awards.md - Honors & Leadership', label: 'awards', defaultW: 660, defaultH: 520 },
   terminal: { title: 'kitty // hexx@arch:~', label: 'terminal', defaultW: 700, defaultH: 500 },
   btop: { title: 'btop // sanctum-telemetry', label: 'btop', defaultW: 640, defaultH: 460 },
   files: { title: 'yazi // /home/hexx', label: 'files', defaultW: 680, defaultH: 480 },
   cv: { title: 'cv.pdf // Vo Hoang Thong', label: 'cv', defaultW: 680, defaultH: 580 },
 };
-
-function computeInitialWindows(): Record<string, WindowState> {
-  const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
-  const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
-  const dockOffset = 76;
-  const topOffset = 46;
-  const pad = 12;
-  const usableW = Math.max(640, vw - dockOffset - pad * 2);
-  const usableH = Math.max(420, vh - topOffset - pad * 2);
-  const leftW = Math.floor(usableW * 0.48);
-  const rightW = usableW - leftW - pad;
-
-  return {
-    profile: {
-      id: 'profile',
-      appId: 'profile',
-      title: APP_META.profile.title,
-      x: dockOffset + pad,
-      y: topOffset + pad,
-      w: leftW,
-      h: usableH,
-      zIndex: 10,
-      minimized: false,
-      maximized: false,
-      workspace: 1,
-    },
-    litany: {
-      id: 'litany',
-      appId: 'litany',
-      title: APP_META.litany.title,
-      x: dockOffset + pad + leftW + pad,
-      y: topOffset + pad,
-      w: rightW,
-      h: usableH,
-      zIndex: 11,
-      minimized: false,
-      maximized: false,
-      workspace: 1,
-    },
-  };
-}
 
 interface OsStore {
   stage: Stage;
@@ -105,7 +64,7 @@ interface OsStore {
   toasts: ToastItem[];
   activeBlogSlug: string;
   activeProjectId: string | null;
-  mobileTab: AppId;
+  mobileTab: AppId | 'home';
 
   setStage: (stage: Stage) => void;
   unlockEntry: () => void;
@@ -125,7 +84,7 @@ interface OsStore {
   switchRice: (rice: RiceMode) => void;
   setActiveBlogSlug: (slug: string) => void;
   setActiveProjectId: (id: string | null) => void;
-  setMobileTab: (tab: AppId) => void;
+  setMobileTab: (tab: AppId | 'home') => void;
   pushToast: (toast: Omit<ToastItem, 'id'>) => void;
   dismissToast: (id: string) => void;
 }
@@ -135,16 +94,16 @@ export const useOsStore = create<OsStore>((set, get) => ({
   portalReturnToDesktop: false,
   rice: 'sanctum',
   activeWorkspace: 1,
-  tiling: true,
+  tiling: false,
   paletteOpen: false,
   soundEnabled: false,
-  windows: computeInitialWindows(),
-  focusedId: 'litany',
+  windows: {},
+  focusedId: null,
   topZ: 12,
   toasts: [],
   activeBlogSlug: 'when-observation-neq-truth',
   activeProjectId: null,
-  mobileTab: 'profile',
+  mobileTab: 'home',
 
   setStage: (stage) => set({ stage }),
 
@@ -166,7 +125,8 @@ export const useOsStore = create<OsStore>((set, get) => ({
 
   triggerPortal: () => {
     soundEngine.portalChime(get().soundEnabled);
-    set({ stage: 'portal', portalReturnToDesktop: true });
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    set({ stage: reduced ? 'desktop' : 'portal', portalReturnToDesktop: true });
   },
 
   openApp: (appId, opts) => {
@@ -206,9 +166,9 @@ export const useOsStore = create<OsStore>((set, get) => ({
     const count = Object.keys(state.windows).length;
     const offset = (count % 5) * 26;
     const w = Math.min(meta.defaultW, Math.max(360, vw - 120));
-    const h = Math.min(meta.defaultH, Math.max(320, vh - 90));
-    const x = Math.min(Math.max(88, 120 + offset), Math.max(88, vw - w - 20));
-    const y = Math.min(Math.max(48, 60 + offset), Math.max(48, vh - h - 20));
+    const h = Math.min(meta.defaultH, Math.max(260, vh - 180));
+    const x = Math.max(20, Math.min((vw - w) / 2 + offset, vw - w - 20));
+    const y = Math.max(64, Math.min(90 + offset, vh - h - 105));
 
     set({
       ...updates,
@@ -356,7 +316,7 @@ export const useOsStore = create<OsStore>((set, get) => ({
     if (rice === 'sanctum') {
       document.documentElement.setAttribute('data-rice', 'sanctum');
       set({ rice: 'sanctum' });
-      state.pushToast({ title: 'Rice: SANCTUM', detail: 'NeurOmap dark editorial active', tone: 'gold' });
+      state.pushToast({ title: 'Theme: SANCTUM', detail: 'Phosphor green / warm graphite', tone: 'gold' });
       return;
     }
     state.pushToast({

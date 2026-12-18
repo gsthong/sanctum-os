@@ -4,7 +4,7 @@ import { PROJECTS, ProjectCategory } from '../../data/projects';
 import { useOsStore } from '../../store/osStore';
 
 const CATEGORIES: Array<{ id: ProjectCategory; label: string }> = [
-  { id: 'all', label: 'ALL (9)' },
+  { id: 'all', label: `ALL (${PROJECTS.length})` },
   { id: 'agentic-ai', label: 'AGENTIC AI' },
   { id: 'research', label: 'RESEARCH' },
   { id: 'systems', label: 'SYSTEMS / PHYS' },
@@ -20,11 +20,16 @@ export function ProjectsApp() {
   const cardRefs = useRef<Record<string, HTMLElement | null>>({});
 
   useEffect(() => {
-    if (activeProjectId && cardRefs.current[activeProjectId]) {
-      setCategory('all');
-      cardRefs.current[activeProjectId]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    if (activeProjectId) setCategory('all');
   }, [activeProjectId]);
+
+  useEffect(() => {
+    if (!activeProjectId || category !== 'all') return;
+    const timer = requestAnimationFrame(() => cardRefs.current[activeProjectId]?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start',
+    }));
+    return () => cancelAnimationFrame(timer);
+  }, [activeProjectId, category]);
 
   const list =
     category === 'all' ? PROJECTS : PROJECTS.filter((p) => p.category === category);
@@ -55,7 +60,7 @@ export function ProjectsApp() {
             );
           })}
         </div>
-        <span className="text-[10px] text-[var(--dim)]">LITANY // GITHUB + CV</span>
+        <span className="text-[10px] text-[var(--dim)]">/home/hexx/projects</span>
       </div>
 
       {/* Vertical Project List */}
@@ -119,12 +124,6 @@ export function ProjectsApp() {
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] mb-1.5">
                   <span className="text-[var(--warn)] tracking-wider">{proj.metricLabel}</span>
                   <span className="text-[var(--ok)] font-medium">{proj.metricValue}</span>
-                </div>
-                <div className="h-1.5 w-full bg-[var(--line)] overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-[var(--gold)] to-[var(--ok)]"
-                    style={{ width: `${proj.metricPercent}%` }}
-                  />
                 </div>
               </div>
 

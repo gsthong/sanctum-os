@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, BookOpen, Github, Layers, Linkedin, Mail, Terminal } from 'lucide-react';
-import { CREATION_HANDS_ASCII } from '../../data/asciiArt';
+import { WireframeScene } from '../bg/WireframeScene';
 import { PROFILE } from '../../data/profile';
 import { useOsStore } from '../../store/osStore';
 
@@ -20,7 +20,6 @@ export function ProfileApp() {
 
   return (
     <div className="h-full flex flex-col sm:flex-row bg-[var(--surface)]/75 text-[var(--text)] overflow-hidden">
-      {/* NeurOmap Left Index Rail */}
       <nav
         aria-label="Profile Sections"
         className="sm:w-44 shrink-0 border-b sm:border-b-0 sm:border-r border-[var(--line)] bg-[#07090F] p-3 flex sm:flex-col justify-between gap-2 overflow-x-auto sm:overflow-y-auto sanctum-scroll"
@@ -71,7 +70,7 @@ export function ProfileApp() {
         </div>
       </nav>
 
-      {/* NeurOmap Main Content Canvas */}
+      {/* Profile content */}
       <div className="flex-1 min-w-0 overflow-y-auto sanctum-scroll p-4 md:p-6 relative">
         {/* Faint Kanji Watermark */}
         <div
@@ -84,8 +83,8 @@ export function ProfileApp() {
         {/* Top Header + Motto */}
         <div className="relative z-10 border-b border-[var(--line)] pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[10px] tracking-[0.25em] text-[var(--gold)] uppercase">
-              // NEUR0MAP SPECIMEN · DATA SCIENCE &amp; AGENTIC SYSTEMS
+          <span className="text-[10px] tracking-[0.25em] text-[var(--gold)] uppercase">
+              /home/hexx/about.md
             </span>
             <span className="text-[10px] px-2 py-0.5 bg-[var(--text)] text-[#04050A] font-semibold">
               hexx@arch
@@ -129,20 +128,7 @@ export function ProfileApp() {
                 {PROFILE.summary}
               </p>
 
-              {/* Michelangelo Creation of Adam ASCII centerpiece with callout frame */}
-              <div className="border border-[var(--line-strong)] bg-[#05070C] p-3.5 overflow-x-auto">
-                <div className="flex items-center justify-between text-[10px] text-[var(--dim)] mb-2">
-                  <span className="text-[var(--gold)]">FIG 01 // REACHING THRESHOLD</span>
-                  <span>MULTI-AGENT · PHYSICAL AI</span>
-                </div>
-                <pre className="text-[10px] md:text-[11px] leading-[1.2] text-[var(--text)]/85 font-mono-tech whitespace-pre">
-                  {CREATION_HANDS_ASCII}
-                </pre>
-                <div className="mt-2 pt-2 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[var(--dim)]">
-                  <span>{PROFILE.motto}</span>
-                  <span className="text-[var(--neon)]">{PROFILE.formula}</span>
-                </div>
-              </div>
+              <figure className="profile-study"><WireframeScene floor={false} /><figcaption>Thinking in systems.<br /><span>{PROFILE.motto}</span></figcaption></figure>
 
               {/* Quick Navigation Actions */}
               <div className="flex flex-wrap gap-2">
@@ -160,7 +146,7 @@ export function ProfileApp() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[var(--line-strong)] bg-[#080A10] hover:border-[var(--neon)] text-xs cursor-pointer"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-[var(--neon)]" />
-                  <span>Research Codex</span>
+                  <span>Research</span>
                 </button>
                 <button
                   type="button"

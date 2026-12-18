@@ -23,6 +23,7 @@ export function BtopApp() {
   const [procs, setProcs] = useState<SimProc[]>(BASE_PROCS);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = setInterval(() => {
       if (document.hidden) return;
       setProcs((prev) =>
@@ -44,7 +45,7 @@ export function BtopApp() {
         <span className="text-[var(--gold)] font-semibold tracking-wider">
           BTOP++ // SANCTUM TELEMETRY
         </span>
-        <span className="text-[10px] text-[var(--ok)]">● ALL DAEMONS NOMINAL</span>
+        <span className="text-[10px] text-[var(--ok)]">SIMULATED / NOT YOUR DEVICE</span>
       </div>
 
       {/* CPU & Memory Cards */}

@@ -12,7 +12,7 @@ export function ResearchApp() {
       <div className="border-b border-[var(--line)] pb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <span className="text-[10px] tracking-[0.25em] text-[var(--gold)] uppercase">
-            CODEX // RESEARCH &amp; LAB WORK
+              /home/hexx/research
           </span>
           <h1 className="font-editorial text-xl md:text-2xl mt-1 text-[var(--text)]">
             Multi-Agent Systems &amp; Physical AI
@@ -28,7 +28,7 @@ export function ResearchApp() {
           className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-[var(--gold)]/60 bg-[var(--gold-soft)] text-[11px] text-[var(--gold)] hover:bg-[var(--gold)] hover:text-[#04050A] cursor-pointer transition-colors"
         >
           <Sparkles className="w-3.5 h-3.5" />
-          <span>Enter Cathedral Portal</span>
+          <span>Replay wireframe</span>
         </button>
       </div>
 

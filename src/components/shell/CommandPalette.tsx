@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Search, Sparkles } from 'lucide-react';
 import { BLOG_POSTS } from '../../data/blog';
 import { PROJECTS } from '../../data/projects';
@@ -26,6 +26,7 @@ export function CommandPalette({ onOpenPlain }: CommandPaletteProps) {
 
   const [query, setQuery] = useState('');
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const actions = useMemo<PaletteAction[]>(() => {
     const appActions: PaletteAction[] = (Object.keys(APP_META) as AppId[]).map((appId) => ({
@@ -38,7 +39,7 @@ export function CommandPalette({ onOpenPlain }: CommandPaletteProps) {
 
     const projectActions: PaletteAction[] = PROJECTS.map((p) => ({
       id: `proj-${p.id}`,
-      group: 'LITANY // PROJECTS',
+      group: 'PROJECTS',
       title: p.title,
       subtitle: `${p.status} · ${p.metricValue}`,
       run: () => openApp('litany', { projectId: p.id }),
@@ -66,8 +67,8 @@ export function CommandPalette({ onOpenPlain }: CommandPaletteProps) {
       {
         id: 'sys-portal',
         group: 'SYSTEM',
-        title: 'Replay Cathedral Gate Portal',
-        subtitle: '3D wireframe threshold transition',
+        title: 'Replay wireframe',
+        subtitle: 'WebGL orbital study',
         run: () => {
           togglePalette(false);
           triggerPortal();
@@ -116,8 +117,29 @@ export function CommandPalette({ onOpenPlain }: CommandPaletteProps) {
   }, [query, paletteOpen]);
 
   useEffect(() => {
+    dialogRef.current?.querySelector(`[data-command-index="${selectedIdx}"]`)?.scrollIntoView({ block: 'nearest' });
+  }, [selectedIdx]);
+
+  useEffect(() => {
     if (!paletteOpen) setQuery('');
   }, [paletteOpen]);
+
+  useEffect(() => {
+    if (!paletteOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') togglePalette(false);
+      if (event.key !== 'Tab') return;
+      const elements = dialogRef.current?.querySelectorAll<HTMLElement>('input, button');
+      if (!elements?.length) return;
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); if (previous?.isConnected) previous.focus(); };
+  }, [paletteOpen, togglePalette]);
 
   if (!paletteOpen) return null;
 
@@ -143,9 +165,11 @@ export function CommandPalette({ onOpenPlain }: CommandPaletteProps) {
       onClick={() => togglePalette(false)}
     >
       <div
+        ref={dialogRef}
         className="w-full max-w-xl border border-[var(--gold)]/60 bg-[#080A10] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
+        aria-modal="true"
         aria-label="Rofi Command Palette"
       >
         <div className="flex items-center gap-2.5 px-3.5 py-2.5 border-b border-[var(--line)]">
@@ -156,6 +180,7 @@ export function CommandPalette({ onOpenPlain }: CommandPaletteProps) {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder="rofi // search apps, projects, blog posts, commands..."
+            aria-label="Search applications, projects and notes"
             className="w-full bg-transparent text-xs md:text-sm text-[var(--text)] placeholder:text-[var(--dim)] focus:outline-none"
           />
           <span className="text-[10px] px-1.5 py-0.5 border border-[var(--line-strong)] text-[var(--dim)]">
@@ -174,6 +199,7 @@ export function CommandPalette({ onOpenPlain }: CommandPaletteProps) {
               return (
                 <button
                   key={item.id}
+                  data-command-index={idx}
                   type="button"
                   onMouseEnter={() => setSelectedIdx(idx)}
                   onClick={item.run}

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { DitherBackdrop } from './components/bg/DitherBackdrop';
 import { SystemTransition } from './components/entry/SystemTransition';
 import { WorkstationEntry } from './components/entry/WorkstationEntry';
 import { InvocationBoot } from './components/entry/InvocationBoot';
@@ -10,6 +9,7 @@ import { SanctumDock } from './components/shell/SanctumDock';
 import { ToastStack } from './components/shell/ToastStack';
 import { Waybar } from './components/shell/Waybar';
 import { WindowManager } from './components/shell/WindowManager';
+import { DesktopHome } from './components/shell/DesktopHome';
 import { useOsStore } from './store/osStore';
 
 const baseRoot = import.meta.env.BASE_URL.replace(/\/+$/, '');
@@ -86,8 +86,8 @@ export default function App() {
   }
 
   return (
-    <div className="relative w-full h-full overflow-hidden">
-      {stage === 'desktop' && <DitherBackdrop />}
+    <div className={stage === 'lock' ? 'entry-root relative w-full min-h-full' : 'relative w-full h-full overflow-hidden'}>
+      {stage === 'desktop' && <div className="desktop-backdrop" aria-hidden="true" />}
 
       {stage === 'lock' && <WorkstationEntry onOpenPlain={() => navigatePlain(true)} />}
       {stage === 'portal' && <SystemTransition />}
@@ -100,6 +100,7 @@ export default function App() {
           ) : (
             <>
               <Waybar onOpenPlain={() => navigatePlain(true)} />
+              <DesktopHome />
               <SanctumDock />
               <WindowManager />
               <CommandPalette onOpenPlain={() => navigatePlain(true)} />

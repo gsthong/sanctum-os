@@ -22,10 +22,10 @@ export function WindowFrame({ win, tiledRect, focused, children }: WindowFramePr
 
   const rect = win.maximized
     ? {
-        x: 78,
-        y: 42,
-        w: Math.max(360, window.innerWidth - 88),
-        h: Math.max(300, window.innerHeight - 52),
+        x: 16,
+        y: 62,
+        w: Math.max(360, window.innerWidth - 32),
+        h: Math.max(220, window.innerHeight - 168),
       }
     : tiling && tiledRect
       ? tiledRect
@@ -48,8 +48,8 @@ export function WindowFrame({ win, tiledRect, focused, children }: WindowFramePr
     const onMove = (ev: PointerEvent) => {
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
-      const clampedX = Math.max(76, Math.min(window.innerWidth - 160, origX + dx));
-      const clampedY = Math.max(40, Math.min(window.innerHeight - 80, origY + dy));
+      const clampedX = Math.max(8, Math.min(window.innerWidth - 160, origX + dx));
+      const clampedY = Math.max(60, Math.min(window.innerHeight - 130, origY + dy));
       moveWindow(win.id, clampedX, clampedY);
     };
 
@@ -114,7 +114,7 @@ export function WindowFrame({ win, tiledRect, focused, children }: WindowFramePr
       <div
         onPointerDown={startDrag}
         onDoubleClick={() => toggleMaximize(win.id)}
-        className={`h-8 px-3 border-b flex items-center justify-between gap-2 shrink-0 select-none ${
+        className={`window-titlebar h-10 px-3 border-b flex items-center justify-between gap-2 shrink-0 select-none ${
           tiling || win.maximized ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
         } ${
           focused

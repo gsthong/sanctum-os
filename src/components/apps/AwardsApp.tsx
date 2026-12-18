@@ -8,7 +8,7 @@ export function AwardsApp() {
         <div className="flex items-center gap-2 border-b border-[var(--line)] pb-2.5">
           <Award className="w-4 h-4 text-[var(--gold)]" />
           <h1 className="font-editorial text-lg text-[var(--text)]">
-            RELICS // HONORS &amp; AWARDS
+            Awards &amp; recognition
           </h1>
         </div>
 

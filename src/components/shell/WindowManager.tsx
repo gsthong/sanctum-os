@@ -16,13 +16,13 @@ function computeTiledRects(
   vw: number,
   vh: number
 ): Record<string, { x: number; y: number; w: number; h: number }> {
-  const dockLeft = 78;
-  const barTop = 44;
-  const gap = 10;
+  const dockLeft = 10;
+  const barTop = 58;
+  const gap = 12;
   const areaX = dockLeft + gap;
   const areaY = barTop + gap;
   const areaW = Math.max(400, vw - dockLeft - gap * 2);
-  const areaH = Math.max(300, vh - barTop - gap * 2);
+  const areaH = Math.max(220, vh - barTop - 112);
 
   const rects: Record<string, { x: number; y: number; w: number; h: number }> = {};
   if (visibleWins.length === 0) return rects;
@@ -85,7 +85,6 @@ export function WindowManager() {
   const activeWorkspace = useOsStore((s) => s.activeWorkspace);
   const focusedId = useOsStore((s) => s.focusedId);
   const tiling = useOsStore((s) => s.tiling);
-  const openApp = useOsStore((s) => s.openApp);
 
   const [viewport, setViewport] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1280,
@@ -110,34 +109,7 @@ export function WindowManager() {
   }, [tiling, visibleWins, viewport.w, viewport.h]);
 
   if (visibleWins.length === 0) {
-    return (
-      <div className="fixed inset-0 pl-[78px] pt-10 flex items-center justify-center pointer-events-none z-10">
-        <div className="pointer-events-auto border border-[var(--line)] bg-[var(--surface)]/85 backdrop-blur-md p-6 text-center max-w-md">
-          <p className="text-xs tracking-[0.2em] text-[var(--gold)] uppercase">
-            WORKSPACE {activeWorkspace === 1 ? 'I' : activeWorkspace === 2 ? 'II' : 'III'} // EMPTY
-          </p>
-          <p className="text-xs text-[var(--dim)] mt-2">
-            Pick an app from the left dock, press <kbd className="px-1.5 py-0.5 border border-[var(--line-strong)] text-[var(--text)]">Ctrl+K</kbd>, or launch a shell.
-          </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2 text-xs">
-            <button
-              type="button"
-              onClick={() => openApp('profile')}
-              className="px-3 py-1.5 border border-[var(--gold)]/60 bg-[var(--gold-soft)] text-[var(--gold)] hover:bg-[var(--gold)] hover:text-[#04050A] cursor-pointer"
-            >
-              Open Profile
-            </button>
-            <button
-              type="button"
-              onClick={() => openApp('terminal')}
-              className="px-3 py-1.5 border border-[var(--line-strong)] text-[var(--text)] hover:border-[var(--neon)] cursor-pointer"
-            >
-              Open Terminal
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   return (

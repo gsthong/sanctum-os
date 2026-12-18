@@ -18,10 +18,10 @@ const DOCK_ITEMS: Array<{
   icon: typeof User;
 }> = [
   { id: 'profile', label: 'about', icon: User },
-  { id: 'litany', label: 'litany', icon: Layers },
-  { id: 'codex', label: 'codex', icon: BookOpen },
+  { id: 'litany', label: 'projects', icon: Layers },
+  { id: 'codex', label: 'research', icon: BookOpen },
   { id: 'blog', label: 'blog', icon: NotebookPen },
-  { id: 'relics', label: 'relics', icon: Award },
+  { id: 'relics', label: 'awards', icon: Award },
   { id: 'terminal', label: 'term', icon: Terminal },
   { id: 'btop', label: 'btop', icon: Activity },
   { id: 'files', label: 'files', icon: FolderTree },
@@ -37,9 +37,9 @@ export function SanctumDock() {
   return (
     <aside
       aria-label="SANCTUM Dock"
-      className="fixed left-2 top-11 bottom-2 w-[66px] z-30 border border-[var(--line)] bg-[#06080E]/88 backdrop-blur-md flex flex-col items-center justify-between py-2.5 select-none"
+      className="linux-dock"
     >
-      <div className="flex flex-col items-center gap-1 w-full px-1 overflow-y-auto sanctum-scroll">
+      <div className="dock-apps">
         {DOCK_ITEMS.map(({ id, label, icon: Icon }) => {
           const win = windows[id];
           const isFocused = focusedId === id && win && !win.minimized;
@@ -51,21 +51,20 @@ export function SanctumDock() {
               type="button"
               onClick={() => openApp(id)}
               title={`Open ${label}`}
-              className={`relative w-full py-1.5 flex flex-col items-center justify-center gap-0.5 border transition-colors cursor-pointer ${
+              aria-label={`Open ${label}`}
+              className={`dock-app ${
                 isFocused
-                  ? 'border-[var(--gold)]/70 bg-[var(--gold-soft)] text-[var(--gold)]'
+                  ? 'dock-app-focused'
                   : isOpen
-                    ? 'border-[var(--line-strong)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--neon)]/60'
-                    : 'border-transparent text-[var(--dim)] hover:text-[var(--text)] hover:bg-[var(--surface)]'
+                    ? 'dock-app-open'
+                    : ''
               }`}
             >
-              <Icon className="w-4 h-4" />
-              <span className="text-[9px] tracking-wider uppercase">{label}</span>
+              <Icon size={19} strokeWidth={1.4} />
+              <span>{label}</span>
               {isOpen && (
                 <span
-                  className={`absolute left-0.5 top-1/2 -translate-y-1/2 w-1 h-2.5 ${
-                    isFocused ? 'bg-[var(--gold)]' : 'bg-[var(--neon)]/70'
-                  }`}
+                  className="dock-running-dot"
                 />
               )}
             </button>
@@ -77,7 +76,8 @@ export function SanctumDock() {
         type="button"
         onClick={() => togglePalette(true)}
         title="Command Palette (Ctrl+K)"
-        className="w-[54px] py-1.5 border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--neon)] text-[var(--dim)] hover:text-[var(--neon)] flex flex-col items-center gap-0.5 cursor-pointer"
+        aria-label="Open command palette"
+        className="dock-search"
       >
         <Search className="w-3.5 h-3.5" />
         <span className="text-[9px]">Ctrl+K</span>

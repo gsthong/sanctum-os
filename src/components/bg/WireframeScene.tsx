@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { createWireframeGeometry, projectPoint, type Point3 } from '../../lib/wireframe';
+import { createWireframeGeometry, projectPoint } from '../../lib/wireframe';
 
 interface WireframeSceneProps {
   className?: string;
@@ -110,8 +110,9 @@ export function WireframeScene({ className = '', floor = true }: WireframeSceneP
         const count = floor ? geometry.vertices.length : geometry.objectVertices * 6;
         for (let i = 0; i < count; i += 12) {
           const angle = i < geometry.objectVertices * 6 ? time * 0.00012 + 0.4 : 0;
-          const a = projectPoint(Array.from(geometry.vertices.slice(i, i + 3)) as unknown as Point3, angle, width / height);
-          const b = projectPoint(Array.from(geometry.vertices.slice(i + 6, i + 9)) as unknown as Point3, angle, width / height);
+          const a = projectPoint([geometry.vertices[i], geometry.vertices[i + 1], geometry.vertices[i + 2]], angle, width / height);
+          const b = projectPoint([geometry.vertices[i + 6], geometry.vertices[i + 7], geometry.vertices[i + 8]], angle, width / height);
+          if (a[2] <= 0.1 || b[2] <= 0.1) continue;
           context.strokeStyle = `rgba(${geometry.vertices[i + 3] * 255},${geometry.vertices[i + 4] * 255},${geometry.vertices[i + 5] * 255},0.5)`;
           context.beginPath();
           context.moveTo((a[0] + 1) * width / 2, (1 - a[1]) * height / 2);
@@ -150,7 +151,11 @@ export function WireframeScene({ className = '', floor = true }: WireframeSceneP
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
     observer.observe(host);
     const onContextLost = (event: Event) => { event.preventDefault(); cancelAnimationFrame(frame); host.dataset.renderer = 'unavailable'; };
+    const onContextRestored = () => {
+      if (initializeGL()) { host.dataset.renderer = 'webgl'; resize(); onMotion(); }
+    };
     canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
     motion.addEventListener('change', onMotion);
     resize();
     onMotion();
@@ -160,6 +165,7 @@ export function WireframeScene({ className = '', floor = true }: WireframeSceneP
       observer.disconnect();
       motion.removeEventListener('change', onMotion);
       canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       dispose();
       host.replaceChildren();
     };

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CREATION_HANDS_ASCII, HALO_SIGIL_ASCII } from '../../data/asciiArt';
+import { HALO_SIGIL_ASCII } from '../../data/asciiArt';
 import { PROFILE } from '../../data/profile';
 import { PROJECTS } from '../../data/projects';
 import { BLOG_POSTS } from '../../data/blog';
@@ -66,13 +66,7 @@ export function TerminalApp() {
       id: 1,
       kind: 'ascii',
       done: true,
-      text: `SANCTUM SHELL v2.0 // hexx@arch\nType 'help' or click a command chip below. Scroll down for ASCII & VFS output.`,
-    },
-    {
-      id: 2,
-      kind: 'ascii',
-      done: true,
-      text: CREATION_HANDS_ASCII,
+      text: `hexx@arch ~\nA small shell for a small corner of the internet.\n\nType 'help' to look around. Files here are virtual; no commands run on your machine.`,
     },
   ]);
 
@@ -81,7 +75,8 @@ export function TerminalApp() {
   const nextId = useRef(3);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }, [blocks]);
 
   const appendBlock = (kind: TermBlock['kind'], text: string) => {
@@ -123,7 +118,7 @@ export function TerminalApp() {
             '  open <app|file>     Launch GUI window (profile, litany, codex, blog, relics, btop, files, cv)',
             '  fastfetch           Show Arch system fetch + Hexx ASCII sigil',
             '  projects / research / blog / awards / btop / files / cv',
-            '  portal              Replay 3D Cathedral Gate transition',
+            '  portal              Replay the WebGL wireframe transition',
             '  rice <name>         Switch rice (sanctum | ultrakill | specimen)',
             '  sound <on|off>      Toggle Web Audio SFX',
             '  contact             Show public contact endpoints',
@@ -203,12 +198,12 @@ export function TerminalApp() {
             '',
             `hexx@arch`,
             `─────────────────────────────`,
-            `OS        Arch Linux x86_64 (SANCTUM OS)`,
+            `OS        SANCTUM - browser desktop, Arch-inspired`,
             `Host      ${PROFILE.name} (${PROFILE.handle})`,
             `Lab       iTwin Lab, UIT (Multi-Agent & Physical AI)`,
             `Papers    ICAART 2027 (First Author) · VANJ 2025`,
             `Repos     ${PROJECTS.length} curated · ${BLOG_POSTS.length} field notes`,
-            `Shell     sanctum-sh (TypeSafe margin mode)`,
+            `Shell     sanctum-sh (virtual filesystem)`,
             `WM        sanctum-compositor (Hyprland tiling)`,
           ].join('\n')
         );
@@ -299,7 +294,7 @@ export function TerminalApp() {
         return;
 
       case 'portal':
-        appendBlock('out', 'Invoking Cathedral Gate Threshold...');
+        appendBlock('out', 'Opening wireframe renderer...');
         triggerPortal();
         return;
 
@@ -394,17 +389,16 @@ export function TerminalApp() {
 
   return (
     <div
-      className="h-full flex flex-col bg-[#05070C] text-[var(--text)] font-mono-tech overflow-hidden"
+      className="terminal-app h-full flex flex-col bg-[#05070C] text-[var(--text)] font-mono-tech overflow-hidden"
       onClick={() => inputRef.current?.focus()}
     >
-      {/* Scrollable Output with TypeSafe AI Left-Margin Checkbox Gutter */}
+      {/* Shell output; no host commands are executed. */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto sanctum-scroll p-3 space-y-2">
         {blocks.map((blk) => (
           <div key={blk.id} className="flex items-start gap-2.5 text-xs">
-            {/* Left-margin checkbox column (ref2) */}
             <span
               aria-hidden="true"
-              className={`shrink-0 mt-0.5 w-3.5 h-3.5 border flex items-center justify-center text-[9px] leading-none ${
+              className={`terminal-gutter shrink-0 mt-0.5 w-3.5 h-3.5 border flex items-center justify-center text-[9px] leading-none ${
                 blk.kind === 'warn'
                   ? 'border-[var(--danger)] text-[var(--danger)]'
                   : blk.kind === 'cmd'
@@ -412,11 +406,11 @@ export function TerminalApp() {
                     : 'border-[var(--line-strong)] bg-[var(--surface-2)] text-[var(--ok)]'
               }`}
             >
-              {blk.done ? '■' : '□'}
+              {blk.kind === 'cmd' ? '❯' : blk.kind === 'warn' ? '!' : ''}
             </span>
 
             <pre
-              className={`flex-1 min-w-0 whitespace-pre-wrap break-words leading-relaxed ${
+              className={`terminal-output flex-1 min-w-0 whitespace-pre-wrap break-words leading-relaxed ${
                 blk.kind === 'cmd'
                   ? 'text-[var(--gold)] font-semibold'
                   : blk.kind === 'warn'
@@ -437,7 +431,7 @@ export function TerminalApp() {
             aria-hidden="true"
             className="shrink-0 w-3.5 h-3.5 border border-[var(--neon)] text-[var(--neon)] flex items-center justify-center text-[9px]"
           >
-            □
+            ❯
           </span>
           <span className="text-[var(--ok)] shrink-0">hexx@arch</span>
           <span className="text-[var(--neon)] shrink-0">{shortCwd}</span>
@@ -473,8 +467,8 @@ export function TerminalApp() {
       </div>
 
       {/* Inverted Bottom Telemetry Strip (ref2 inspiration) */}
-      <div className="px-3 py-1 border-t border-[var(--line)] bg-[var(--text)] text-[#04050A] flex items-center justify-between text-[10px] font-semibold">
-        <span>SESSION hexx@arch // VFS MOUNTED</span>
+      <div className="terminal-status px-3 py-1 border-t border-[var(--line)] flex items-center justify-between text-[10px]">
+        <span>hexx@arch / virtual shell</span>
         <span>
           EXECUTED: {cmdCount} · CWD: {shortCwd}
         </span>
