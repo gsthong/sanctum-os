@@ -1,11 +1,51 @@
 export type Point3 = readonly [number, number, number];
+export type WireframeStudy = 'orbit' | 'cube' | 'terrain';
+
+export const WIREFRAME_STUDIES = [
+  { id: 'orbit', label: 'Orbital study', caption: 'A small world, from a few lines.' },
+  { id: 'cube', label: 'Mesh study', caption: 'Vertices, edges, and a little perspective.' },
+  { id: 'terrain', label: 'Height field', caption: 'A landscape built from sine waves.' },
+] as const;
 
 /** Independent line segments: position.xyz + color.rgb for each vertex. */
-export function createWireframeGeometry() {
+export function createWireframeGeometry(study: WireframeStudy = 'orbit') {
   const vertices: number[] = [];
   const add = (a: Point3, b: Point3, color: Point3) => vertices.push(...a, ...color, ...b, ...color);
   const tau = Math.PI * 2;
 
+  if (study === 'cube') {
+    // Subdivide each face rather than drawing a solid box or loading a model.
+    for (let axis = 0; axis < 3; axis++) {
+      for (const face of [-1, 1]) {
+        const point = (a: number, b: number): Point3 => {
+          const p: [number, number, number] = [0, 0, 0];
+          p[axis] = face;
+          p[(axis + 1) % 3] = a;
+          p[(axis + 2) % 3] = b;
+          return p;
+        };
+        for (let i = 0; i <= 8; i++) {
+          const value = -1 + i / 4;
+          const color: Point3 = i === 0 || i === 8 ? [0.84, 0.68, 0.4] : [0.4, 0.7, 0.57];
+          add(point(-1, value), point(1, value), color);
+          add(point(value, -1), point(value, 1), color);
+        }
+      }
+    }
+  } else if (study === 'terrain') {
+    const point = (x: number, z: number): Point3 => [x, Math.sin(x * 1.8) * Math.cos(z * 1.5) * 0.45 - 0.2, z];
+    for (let x = 0; x < 24; x++) {
+      for (let z = 0; z < 24; z++) {
+        const a = point(x / 6 - 2, z / 6 - 2);
+        const b = point((x + 1) / 6 - 2, z / 6 - 2);
+        const c = point(x / 6 - 2, (z + 1) / 6 - 2);
+        const color: Point3 = a[1] > 0 ? [0.78, 0.7, 0.4] : [0.32, 0.65, 0.53];
+        add(a, b, color);
+        add(a, c, color);
+        add(b, c, [0.18, 0.39, 0.32]);
+      }
+    }
+  } else {
   // A low-poly sphere and three inclined orbital rings.
   const sphere = (latitude: number, longitude: number): Point3 => [
     Math.cos(latitude) * Math.cos(longitude) * 1.06,
@@ -36,11 +76,13 @@ export function createWireframeGeometry() {
         ring === 1 ? [0.84, 0.68, 0.4] : [0.33, 0.52, 0.47]);
     }
   }
+  }
   const objectVertices = vertices.length / 6;
   // Separate stationary perspective floor, not a flat screen-space grid.
   for (let i = -10; i <= 10; i++) {
-    add([i * 0.65, -1.65, -7], [i * 0.65, -1.65, 7], [0.13, 0.29, 0.25]);
-    add([-6.5, -1.65, i * 0.65], [6.5, -1.65, i * 0.65], [0.13, 0.29, 0.25]);
+    add([i * 0.65, -1.65, -4], [i * 0.65, -1.65, 7], [0.13, 0.29, 0.25]);
+    const z = (i + 10) * 0.55 - 4;
+    add([-6.5, -1.65, z], [6.5, -1.65, z], [0.13, 0.29, 0.25]);
   }
   return { vertices: new Float32Array(vertices), objectVertices };
 }

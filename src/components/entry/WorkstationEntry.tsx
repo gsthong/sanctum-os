@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, Volume2, VolumeX } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 import { PROJECTS } from '../../data/projects';
 import { useOsStore } from '../../store/osStore';
@@ -11,6 +11,7 @@ export function WorkstationEntry({ onOpenPlain }: { onOpenPlain: () => void }) {
   const soundEnabled = useOsStore((s) => s.soundEnabled);
   const toggleSound = useOsStore((s) => s.toggleSound);
   const [lines, setLines] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,6 +37,7 @@ export function WorkstationEntry({ onOpenPlain }: { onOpenPlain: () => void }) {
         <span className="entry-header-note">a personal computing space</span>
         <div className="entry-header-actions">
           <button type="button" className="text-button" onClick={onOpenPlain}>Just the résumé <ArrowUpRight size={13} /></button>
+          <button type="button" className="icon-button" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Resume 3D animation' : 'Pause 3D animation'}>{paused ? <Play size={15} /> : <Pause size={15} />}</button>
           <button type="button" className="icon-button" onClick={toggleSound} aria-label={soundEnabled ? 'Mute sound' : 'Enable sound'}>
             {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
           </button>
@@ -64,7 +66,7 @@ export function WorkstationEntry({ onOpenPlain }: { onOpenPlain: () => void }) {
                     {lines >= 3 && <p className="terminal-success">{PROJECTS.length} projects mounted. A few ideas still compiling.</p>}
                   </div>
                 </div>
-                <WireframeScene className="screen-wireframe" />
+                <WireframeScene className="screen-wireframe" paused={paused} />
                 <div className="screen-bottom"><span>rendering a little world</span><span>GL_LINES / 0x01</span></div>
                 <div className="crt-scanlines" />
               </div>

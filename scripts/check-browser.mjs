@@ -66,8 +66,10 @@ try {
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `
     (() => {
     window.__wireframePixels = false;
+    window.__drawCount = 0;
     const original = WebGLRenderingContext.prototype.drawArrays;
     WebGLRenderingContext.prototype.drawArrays = function(...args) {
+      window.__drawCount++;
       original.apply(this, args);
       if (!window.__wireframePixels) {
         const pixels = new Uint8Array(this.drawingBufferWidth * this.drawingBufferHeight * 4);
@@ -83,12 +85,27 @@ try {
   assert.equal(await evaluate('document.querySelector(".wireframe-scene").dataset.renderer'), 'webgl');
   await wait('window.__wireframePixels === true');
   console.log('WebGL scene rendered visible pixels.');
+  await click('button[aria-label="Pause 3D animation"]');
+  await wait("document.querySelector('button[aria-label=\"Resume 3D animation\"]') !== null");
+  await click('button[aria-label="Resume 3D animation"]');
   await noOverflow();
   await screenshot('entry-desktop');
   await click('.primary-button');
   await wait('document.querySelector(".linux-bar") !== null');
   assert.equal(await evaluate('document.querySelectorAll(".sanctum-window").length'), 0);
   await screenshot('desktop');
+  for (const [study, label] of [['cube', 'Mesh study'], ['terrain', 'Height field'], ['orbit', 'Orbital study']]) {
+    await evaluate(`Array.from(document.querySelectorAll('.render-controls button')).find(button => button.textContent.includes(${JSON.stringify(label)})).click()`);
+    await wait(`document.querySelector('.desktop-render .wireframe-scene')?.dataset.study === '${study}'`);
+    await screenshot(`desktop-${study}`);
+  }
+  await click('button[aria-label="Pause 3D animation"]');
+  await pause(200);
+  const pausedDraws = await evaluate('window.__drawCount');
+  await pause(250);
+  assert.equal(await evaluate('window.__drawCount'), pausedDraws, 'Paused scenes must not keep drawing');
+  await click('button[aria-label="Resume 3D animation"]');
+  await wait(`window.__drawCount > ${pausedDraws}`);
   await click('button[aria-label="Open projects"]');
   await wait('document.querySelector(".sanctum-window")?.innerText.includes("RetainOps")');
   const before = await evaluate('document.querySelector(".sanctum-window").getBoundingClientRect().toJSON()');
@@ -146,6 +163,8 @@ try {
   await screenshot('entry-mobile');
   await click('.primary-button');
   await wait('document.querySelector(".mobile-desktop") !== null');
+  await evaluate("Array.from(document.querySelectorAll('.render-controls button')).find(button => button.textContent.includes('Height field')).click()");
+  await wait("document.querySelector('.desktop-render .wireframe-scene')?.dataset.study === 'terrain'");
   await noOverflow();
   await screenshot('mobile-home');
   await evaluate('Array.from(document.querySelectorAll("nav button")).find(b=>b.textContent.includes("Projects"))?.click()');

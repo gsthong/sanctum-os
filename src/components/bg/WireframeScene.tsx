@@ -1,21 +1,31 @@
 import { useEffect, useRef } from 'react';
-import { createWireframeGeometry, projectPoint } from '../../lib/wireframe';
+import { createWireframeGeometry, projectPoint, type WireframeStudy } from '../../lib/wireframe';
 
 interface WireframeSceneProps {
   className?: string;
   floor?: boolean;
+  study?: WireframeStudy;
+  paused?: boolean;
 }
 
-export function WireframeScene({ className = '', floor = true }: WireframeSceneProps) {
+export function WireframeScene({ className = '', floor = true, study = 'orbit', paused = false }: WireframeSceneProps) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const elapsedRef = useRef(0);
+  const pausedRef = useRef(paused);
+  const playbackRef = useRef(() => {});
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    playbackRef.current();
+  }, [paused]);
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    const canvas = document.createElement('canvas');
+    let canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
     host.appendChild(canvas);
-    const geometry = createWireframeGeometry();
+    const geometry = createWireframeGeometry(study);
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'low-power' });
     let draw: (time: number) => void;
@@ -100,11 +110,10 @@ export function WireframeScene({ className = '', floor = true }: WireframeSceneP
       const replacement = document.createElement('canvas');
       replacement.setAttribute('aria-hidden', 'true');
       canvas.replaceWith(replacement);
+      canvas = replacement;
       const context = replacement.getContext('2d');
       draw = (time) => {
         if (!context) return;
-        replacement.width = canvas.width;
-        replacement.height = canvas.height;
         const { width, height } = replacement;
         context.clearRect(0, 0, width, height);
         const count = floor ? geometry.vertices.length : geometry.objectVertices * 6;
@@ -122,15 +131,16 @@ export function WireframeScene({ className = '', floor = true }: WireframeSceneP
       };
     }
     host.dataset.renderer = renderer;
+    host.dataset.study = study;
     let frame = 0;
     let last = 0;
-    let time = 0;
     let visible = true;
     let contextLost = false;
     const render = (now: number) => {
-      if (!document.hidden && visible && !contextLost && now - last >= 40) {
-        time = motion.matches ? 0 : now;
-        draw(time);
+      if (!last) last = now;
+      if (now - last >= 40) {
+        elapsedRef.current += now - last;
+        draw(elapsedRef.current);
         last = now;
       }
       frame = requestAnimationFrame(render);
@@ -140,37 +150,42 @@ export function WireframeScene({ className = '', floor = true }: WireframeSceneP
       const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.max(1, Math.floor(bounds.width * ratio));
       canvas.height = Math.max(1, Math.floor(bounds.height * ratio));
-      if (!contextLost) draw(time);
+      if (!contextLost) draw(motion.matches ? 0 : elapsedRef.current);
     };
-    const onMotion = () => {
+    const syncPlayback = () => {
       cancelAnimationFrame(frame);
-      if (!contextLost) draw(motion.matches ? 0 : time);
-      if (!motion.matches && !contextLost) frame = requestAnimationFrame(render);
+      last = 0;
+      if (!contextLost) draw(motion.matches ? 0 : elapsedRef.current);
+      if (!motion.matches && !pausedRef.current && !contextLost && visible && !document.hidden) frame = requestAnimationFrame(render);
     };
+    playbackRef.current = syncPlayback;
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(host);
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; syncPlayback(); });
     observer.observe(host);
     const onContextLost = (event: Event) => { event.preventDefault(); contextLost = true; cancelAnimationFrame(frame); host.dataset.renderer = 'unavailable'; };
     const onContextRestored = () => {
-      if (initializeGL()) { contextLost = false; host.dataset.renderer = 'webgl'; resize(); onMotion(); }
+      if (initializeGL()) { contextLost = false; host.dataset.renderer = 'webgl'; resize(); syncPlayback(); }
     };
     canvas.addEventListener('webglcontextlost', onContextLost);
     canvas.addEventListener('webglcontextrestored', onContextRestored);
-    motion.addEventListener('change', onMotion);
+    motion.addEventListener('change', syncPlayback);
+    document.addEventListener('visibilitychange', syncPlayback);
     resize();
-    onMotion();
+    syncPlayback();
     return () => {
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       observer.disconnect();
-      motion.removeEventListener('change', onMotion);
+      motion.removeEventListener('change', syncPlayback);
+      document.removeEventListener('visibilitychange', syncPlayback);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
       dispose();
+      playbackRef.current = () => {};
       host.replaceChildren();
     };
-  }, [floor]);
+  }, [floor, study]);
 
   return <div ref={hostRef} className={`wireframe-scene ${className}`} aria-hidden="true" />;
 }
