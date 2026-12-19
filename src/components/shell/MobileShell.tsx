@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   ArrowUpRight,
@@ -12,6 +12,7 @@ import {
   NotebookPen,
   Terminal,
   User,
+  X,
 } from 'lucide-react';
 import { AppId, useOsStore } from '../../store/osStore';
 import { AwardsApp } from '../apps/AwardsApp';
@@ -49,6 +50,12 @@ export function MobileShell({ onOpenPlain }: MobileShellProps) {
   const mobileTab = useOsStore((s) => s.mobileTab);
   const setMobileTab = useOsStore((s) => s.setMobileTab);
   const [moreOpen, setMoreOpen] = useState(false);
+  const menuRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (moreOpen && !menuRef.current?.open) menuRef.current?.showModal();
+    if (!moreOpen) menuRef.current?.close();
+  }, [moreOpen]);
 
   const renderMobileApp = () => {
     switch (mobileTab) {
@@ -101,18 +108,18 @@ export function MobileShell({ onOpenPlain }: MobileShellProps) {
       <div className="flex-1 min-h-0 overflow-hidden relative" role="region" aria-label="Active application">
         {renderMobileApp()}
 
-        {moreOpen && (
-          <div
-            className="absolute inset-0 bg-black/75 z-30 flex items-end"
-            onClick={() => setMoreOpen(false)}
+          <dialog
+            ref={menuRef}
+            className="mobile-app-menu"
+            aria-label="More applications"
+            onCancel={() => setMoreOpen(false)}
+            onClick={(event) => { if (event.target === event.currentTarget) setMoreOpen(false); }}
           >
             <div
               className="w-full border-t border-[var(--gold)]/50 bg-[#080A10] p-3 space-y-1.5"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="text-[10px] tracking-widest text-[var(--gold)] px-2 pb-1">
-                MORE APPLICATIONS
-              </div>
+              <div className="flex items-center justify-between text-[10px] tracking-widest text-[var(--gold)] px-2 pb-1"><span>MORE APPLICATIONS</span><button type="button" aria-label="Close more applications" onClick={() => setMoreOpen(false)}><X size={16} /></button></div>
               {MORE_APPS.map(({ id, label, icon: Icon }) => (
                 <button
                   key={id}
@@ -128,8 +135,7 @@ export function MobileShell({ onOpenPlain }: MobileShellProps) {
                 </button>
               ))}
             </div>
-          </div>
-        )}
+          </dialog>
       </div>
 
       {/* Bottom Tab Navigation */}
@@ -159,6 +165,8 @@ export function MobileShell({ onOpenPlain }: MobileShellProps) {
         })}
         <button
           type="button"
+          aria-expanded={moreOpen}
+          aria-haspopup="dialog"
           onClick={() => setMoreOpen((v) => !v)}
           className={`flex flex-col items-center justify-center gap-0.5 text-[10px] ${
             moreOpen ? 'text-[var(--neon)]' : 'text-[var(--dim)]'

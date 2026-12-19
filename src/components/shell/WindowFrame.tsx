@@ -1,15 +1,17 @@
 import { ReactNode, useRef } from 'react';
 import { Maximize2, Minimize2, Minus, X } from 'lucide-react';
 import { WindowState, useOsStore } from '../../store/osStore';
+import { desktopBounds, fitWindow } from '../../lib/windowLayout';
 
 interface WindowFrameProps {
   win: WindowState;
   tiledRect?: { x: number; y: number; w: number; h: number };
   focused: boolean;
   children: ReactNode;
+  viewport: { w: number; h: number };
 }
 
-export function WindowFrame({ win, tiledRect, focused, children }: WindowFrameProps) {
+export function WindowFrame({ win, tiledRect, focused, children, viewport }: WindowFrameProps) {
   const focusWindow = useOsStore((s) => s.focusWindow);
   const closeWindow = useOsStore((s) => s.closeWindow);
   const minimizeWindow = useOsStore((s) => s.minimizeWindow);
@@ -21,15 +23,10 @@ export function WindowFrame({ win, tiledRect, focused, children }: WindowFramePr
   const frameRef = useRef<HTMLDivElement | null>(null);
 
   const rect = win.maximized
-    ? {
-        x: 16,
-        y: 62,
-        w: Math.max(360, window.innerWidth - 32),
-        h: Math.max(220, window.innerHeight - 168),
-      }
+    ? desktopBounds(viewport.w, viewport.h)
     : tiling && tiledRect
       ? tiledRect
-      : { x: win.x, y: win.y, w: win.w, h: win.h };
+      : fitWindow(win, viewport.w, viewport.h);
 
   const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || win.maximized || tiling) return;
@@ -40,17 +37,16 @@ export function WindowFrame({ win, tiledRect, focused, children }: WindowFramePr
 
     const startX = e.clientX;
     const startY = e.clientY;
-    const origX = win.x;
-    const origY = win.y;
+    const origX = rect.x;
+    const origY = rect.y;
     const target = e.currentTarget;
     target.setPointerCapture(e.pointerId);
 
     const onMove = (ev: PointerEvent) => {
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
-      const clampedX = Math.max(8, Math.min(window.innerWidth - 160, origX + dx));
-      const clampedY = Math.max(60, Math.min(window.innerHeight - 130, origY + dy));
-      moveWindow(win.id, clampedX, clampedY);
+      const next = fitWindow({ ...rect, x: origX + dx, y: origY + dy }, window.innerWidth, window.innerHeight);
+      moveWindow(win.id, next.x, next.y);
     };
 
     const onUp = () => {
@@ -64,7 +60,7 @@ export function WindowFrame({ win, tiledRect, focused, children }: WindowFramePr
     target.addEventListener('pointercancel', onUp);
   };
 
-  const startResize = (e: React.PointerEvent<HTMLDivElement>) => {
+  const startResize = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0 || win.maximized || tiling) return;
     e.preventDefault();
     e.stopPropagation();
@@ -72,15 +68,17 @@ export function WindowFrame({ win, tiledRect, focused, children }: WindowFramePr
 
     const startX = e.clientX;
     const startY = e.clientY;
-    const origW = win.w;
-    const origH = win.h;
+    const origW = rect.w;
+    const origH = rect.h;
     const target = e.currentTarget;
     target.setPointerCapture(e.pointerId);
 
     const onMove = (ev: PointerEvent) => {
-      const nextW = Math.max(360, Math.min(window.innerWidth - win.x - 10, origW + (ev.clientX - startX)));
-      const nextH = Math.max(260, Math.min(window.innerHeight - win.y - 10, origH + (ev.clientY - startY)));
-      resizeWindow(win.id, win.x, win.y, nextW, nextH);
+      const area = desktopBounds(window.innerWidth, window.innerHeight);
+      const next = fitWindow({ ...rect,
+        w: Math.min(area.x + area.w - rect.x, origW + ev.clientX - startX),
+        h: Math.min(area.y + area.h - rect.y, origH + ev.clientY - startY) }, window.innerWidth, window.innerHeight);
+      resizeWindow(win.id, next.x, next.y, next.w, next.h);
     };
 
     const onUp = () => {
@@ -103,17 +101,28 @@ export function WindowFrame({ win, tiledRect, focused, children }: WindowFramePr
         top: `${rect.y}px`,
         width: `${rect.w}px`,
         height: `${rect.h}px`,
-        zIndex: win.maximized ? 35 : win.zIndex,
+        zIndex: win.zIndex,
       }}
       className={`sanctum-window flex flex-col overflow-hidden ${
         focused ? 'sanctum-window--focused' : ''
       }`}
       aria-label={win.title}
+      onFocusCapture={() => focusWindow(win.id)}
     >
       {/* Sleek Dark Titlebar */}
       <div
         onPointerDown={startDrag}
         onDoubleClick={() => toggleMaximize(win.id)}
+        tabIndex={0}
+        aria-label={`Move ${win.title}; use Alt and arrow keys`}
+        onKeyDown={(event) => {
+          if (!event.altKey || !event.key.startsWith('Arrow') || tiling || win.maximized) return;
+          event.preventDefault();
+          const next = fitWindow({ ...rect,
+            x: rect.x + (event.key === 'ArrowRight' ? 20 : event.key === 'ArrowLeft' ? -20 : 0),
+            y: rect.y + (event.key === 'ArrowDown' ? 20 : event.key === 'ArrowUp' ? -20 : 0) }, viewport.w, viewport.h);
+          moveWindow(win.id, next.x, next.y);
+        }}
         className={`window-titlebar h-10 px-3 border-b flex items-center justify-between gap-2 shrink-0 select-none ${
           tiling || win.maximized ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
         } ${
@@ -166,13 +175,23 @@ export function WindowFrame({ win, tiledRect, focused, children }: WindowFramePr
 
       {/* Bottom-right resize grip in floating mode */}
       {!tiling && !win.maximized && (
-        <div
+        <button
+          type="button"
           onPointerDown={startResize}
+          aria-label={`Resize ${win.title}; use arrow keys`}
+          onKeyDown={(event) => {
+            if (!event.key.startsWith('Arrow')) return;
+            event.preventDefault();
+            const next = fitWindow({ ...rect,
+              w: rect.w + (event.key === 'ArrowRight' ? 20 : event.key === 'ArrowLeft' ? -20 : 0),
+              h: rect.h + (event.key === 'ArrowDown' ? 20 : event.key === 'ArrowUp' ? -20 : 0) }, viewport.w, viewport.h);
+            resizeWindow(win.id, next.x, next.y, next.w, next.h);
+          }}
           title="Drag to resize"
           className="absolute bottom-0 right-0 w-3.5 h-3.5 cursor-nwse-resize flex items-end justify-end p-0.5 text-[var(--line-strong)] hover:text-[var(--gold)]"
         >
           <span className="block w-2 h-2 border-r border-b border-current" />
-        </div>
+        </button>
       )}
     </section>
   );

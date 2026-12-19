@@ -10,50 +10,7 @@ import { TerminalApp } from '../apps/TerminalApp';
 import { BtopApp } from '../apps/BtopApp';
 import { FilesApp } from '../apps/FilesApp';
 import { CvApp } from '../apps/CvApp';
-
-function computeTiledRects(
-  visibleWins: WindowState[],
-  vw: number,
-  vh: number
-): Record<string, { x: number; y: number; w: number; h: number }> {
-  const dockLeft = 10;
-  const barTop = 58;
-  const gap = 12;
-  const areaX = dockLeft + gap;
-  const areaY = barTop + gap;
-  const areaW = Math.max(400, vw - dockLeft - gap * 2);
-  const areaH = Math.max(220, vh - barTop - 112);
-
-  const rects: Record<string, { x: number; y: number; w: number; h: number }> = {};
-  if (visibleWins.length === 0) return rects;
-
-  if (visibleWins.length === 1) {
-    rects[visibleWins[0].id] = { x: areaX, y: areaY, w: areaW, h: areaH };
-    return rects;
-  }
-
-  const masterW = Math.floor(areaW * (visibleWins.length === 2 ? 0.49 : 0.52));
-  const stackW = areaW - masterW - gap;
-  const master = visibleWins[0];
-  rects[master.id] = { x: areaX, y: areaY, w: masterW, h: areaH };
-
-  const stack = visibleWins.slice(1);
-  const eachH = Math.floor((areaH - gap * (stack.length - 1)) / stack.length);
-
-  stack.forEach((win, i) => {
-    const isLast = i === stack.length - 1;
-    const y = areaY + i * (eachH + gap);
-    const h = isLast ? areaY + areaH - y : eachH;
-    rects[win.id] = {
-      x: areaX + masterW + gap,
-      y,
-      w: stackW,
-      h: Math.max(160, h),
-    };
-  });
-
-  return rects;
-}
+import { tileWindows } from '../../lib/windowLayout';
 
 function renderAppContent(win: WindowState) {
   switch (win.appId) {
@@ -105,7 +62,7 @@ export function WindowManager() {
 
   const tiledRects = useMemo(() => {
     if (!tiling) return {};
-    return computeTiledRects(visibleWins, viewport.w, viewport.h);
+    return tileWindows(visibleWins.map((win) => win.id), viewport.w, viewport.h);
   }, [tiling, visibleWins, viewport.w, viewport.h]);
 
   if (visibleWins.length === 0) {
@@ -118,6 +75,7 @@ export function WindowManager() {
         <div key={win.id} className="pointer-events-auto">
           <WindowFrame
             win={win}
+            viewport={viewport}
             tiledRect={tiledRects[win.id]}
             focused={focusedId === win.id}
           >

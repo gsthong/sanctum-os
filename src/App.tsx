@@ -27,6 +27,7 @@ export default function App() {
   const togglePalette = useOsStore((s) => s.togglePalette);
   const toggleTiling = useOsStore((s) => s.toggleTiling);
   const setWorkspace = useOsStore((s) => s.setWorkspace);
+  const paletteOpen = useOsStore((s) => s.paletteOpen);
 
   const [plainMode, setPlainMode] = useState(isPlainLocation);
   const [isMobile, setIsMobile] = useState(() =>
@@ -95,6 +96,7 @@ export default function App() {
 
       {stage === 'desktop' && (
         <>
+          <div inert={paletteOpen}>
           {isMobile ? (
             <MobileShell onOpenPlain={() => navigatePlain(true)} />
           ) : (
@@ -103,9 +105,10 @@ export default function App() {
               <DesktopHome />
               <SanctumDock />
               <WindowManager />
-              <CommandPalette onOpenPlain={() => navigatePlain(true)} />
             </>
           )}
+          </div>
+          <CommandPalette onOpenPlain={() => navigatePlain(true)} />
           <ToastStack />
         </>
       )}

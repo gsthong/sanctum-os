@@ -124,6 +124,10 @@ try {
   await click('.sanctum-window button[aria-label^="Maximize "]');
   await wait('document.querySelector(".sanctum-window").getBoundingClientRect().width > innerWidth - 50');
   await click('.sanctum-window button[aria-label^="Restore "]');
+  await viewport(900, 650);
+  await wait('document.querySelector(".sanctum-window").getBoundingClientRect().right <= innerWidth');
+  assert.ok(await evaluate('document.querySelector(".sanctum-window").getBoundingClientRect().bottom <= innerHeight - 95'));
+  await viewport(1440, 1000);
   await screenshot('projects');
   await click('button[aria-label^="Close projects/"]');
   await click('button[aria-label="Open term"]');
@@ -142,6 +146,7 @@ try {
   await click('button[aria-label="Open command palette"]');
   await wait("document.querySelector('[role=\"dialog\"]') !== null");
   assert.ok(await evaluate('document.querySelector("[role=dialog]").contains(document.activeElement)'), 'Palette focus is inside the dialog');
+  assert.ok(await evaluate('document.querySelector("[inert]") !== null'), 'Background must not be keyboard-accessible while launcher is open');
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape' });
   await wait("document.querySelector('[role=\"dialog\"]') === null");
   await click('button[aria-label^="Close kitty"]');
@@ -152,6 +157,16 @@ try {
     assert.ok((await evaluate('document.querySelector(".sanctum-window").innerText')).length > 100, app);
     await click('.sanctum-window button[aria-label^="Close "]');
   }
+  for (const app of ['about', 'projects', 'research', 'blog', 'awards', 'term', 'btop', 'files', 'cv']) {
+    await click(`button[aria-label="Open ${app}"]`);
+  }
+  await click('button[aria-label="Switch to tiled windows"]');
+  await wait('document.querySelectorAll(".sanctum-window").length === 9');
+  assert.ok(await evaluate(`Array.from(document.querySelectorAll('.sanctum-window')).every(win => {
+    const r = win.getBoundingClientRect(); return r.left >= 0 && r.top >= 54 && r.right <= innerWidth + 1 && r.bottom <= innerHeight - 95;
+  })`), 'All nine tiled windows must stay inside the desktop');
+  await screenshot('tiled-windows');
+  await evaluate(`Array.from(document.querySelectorAll('.sanctum-window button[aria-label^="Close "]')).forEach(button => button.click())`);
   await navigate('plain');
   await wait('document.querySelector("main")?.innerText.includes("Vo Hoang Thong")');
   await noOverflow();
@@ -171,6 +186,17 @@ try {
   await wait('document.body.innerText.includes("RetainOps")');
   await noOverflow();
   await screenshot('mobile-projects');
+  await click('button[aria-haspopup="dialog"]');
+  await wait('document.querySelector(".mobile-app-menu")?.open === true');
+  assert.ok(await evaluate('document.querySelector(".mobile-app-menu").contains(document.activeElement)'), 'Mobile menu traps focus');
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await wait('document.querySelector(".mobile-app-menu")?.open === false');
+  await click('button[aria-haspopup="dialog"]');
+  await wait('document.querySelector(".mobile-app-menu")?.open === true');
+  await evaluate('Array.from(document.querySelectorAll(".mobile-app-menu button")).find(button => button.textContent.includes("About /")).click()');
+  await wait('document.querySelector(".mobile-app-menu")?.open === false');
+  assert.ok(await evaluate('document.body.innerText.includes("Vo Hoang Thong")'));
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await navigate();
   await click('.primary-button');
@@ -188,7 +214,7 @@ try {
   assert.ok(await evaluate('document.querySelector(".primary-button").getBoundingClientRect().bottom <= innerHeight + 1'), 'Entry CTA must remain reachable on short screens');
   await noOverflow();
   assert.deepEqual(errors, [], 'Browser runtime exceptions');
-  console.log('Browser checks passed: CRT, WebGL, boot, desktop apps, terminal, workspaces, palette, mobile, plain, reduced motion, Canvas fallback.');
+  console.log('Browser checks passed: CRT, three 3D studies, real Pause, boot, app windows, drag/minimize/maximize, viewport resize, nine tiled windows, terminal, workspaces, launcher, mobile dialog, plain, reduced motion, Canvas fallback.');
   console.log(`Screenshots: ${screenshots}`);
 } finally {
   socket.close();

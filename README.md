@@ -33,7 +33,7 @@ Browser check, without extra dependencies:
 2. Start a local Chromium with `--remote-debugging-port=9222` (use a temporary browser profile; never expose this port publicly).
 3. Run `node scripts/check-browser.mjs`. Set `CHECK_URL` or `CHROME_DEBUG_URL` for different local ports.
 
-The check opens a temporary tab and tests boot/skip, WebGL, every desktop app, terminal input, workspaces, search, mobile, `/plain`, reduced motion, and the Canvas fallback. Screenshots are written to `/tmp/sanctum-check`, not Git.
+The check opens a temporary tab and tests boot/skip, visible WebGL pixels, all three 3D studies, actual Pause, every desktop app, dragging/minimizing/maximizing, viewport resize, nine tiled windows, terminal input, workspaces, search, the mobile menu, `/plain`, reduced motion, and Canvas fallback. Screenshots are written to `/tmp/sanctum-check`, not Git.
 
 Motion honors `prefers-reduced-motion`. Rendering is capped at 25 FPS, pauses while hidden/offscreen, limits pixel density, and releases GPU resources. Audio stays off until enabled. The shell/files and btop metrics are simulations, not access to the visitor's OS.
 
@@ -45,6 +45,8 @@ Motion honors `prefers-reduced-motion`. Rendering is capped at 25 FPS, pauses wh
 - `Alt+1 / 2 / 3`: Switch Workspaces `I / II / III`
 - `/plain`: Direct semantic HTML CV + Projects + Blog route
 - Window controls: drag/resize floating windows, minimize/restore via dock, maximize, or switch to tiling.
+- Keyboard window controls: focus a title bar, then `Alt+Arrow` to move; focus the bottom-right resize button, then arrow keys to resize. Windows stay inside the desktop after viewport changes.
+- Wireframe studies: switch between orbital sphere, subdivided cube, and triangulated height field. Pause/Play is available on the entry screen and desktop. These controls need no mouse-only gesture.
 
 All profile/project/research data remains in `/home/hexx/sanctum-os/src/data/`. This redesign changes presentation, not the existing personal claims or project metrics.
 
