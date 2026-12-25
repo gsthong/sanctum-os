@@ -1,40 +1,72 @@
 :root,
 :root[data-rice="sanctum"] {
-  --void: #0b100f;
-  --surface: #111815;
-  --surface-2: #1c2520;
-  --surface-glass: rgba(15, 23, 19, 0.96);
-  --line: #29352e;
-  --line-strong: #415047;
+  /* Core Matte Obsidian Ladder (Ryoku + Glyph + 43PR) */
+  --void: #09090b;
+  --surface: #0f0f12;
+  --surface-2: #16161b;
+  --surface-3: #1e1e25;
+  --surface-glass: rgba(12, 12, 15, 0.92);
+  --bg-bar: rgba(9, 9, 11, 0.94);
+  --bg-panel: #0c0c0f;
+  --bg-code: #08080a;
 
-  --text: #e5e5d7;
-  --dim: #a0aaa0;
-  --muted: #788579;
+  /* Hairline Border System (Sharp 1px Arch/Hyprland) */
+  --line: #23232c;
+  --line-strong: #343442;
+  --border-active: #cbb88a;
 
-  --gold: #d3b480;
-  --gold-soft: rgba(211, 180, 128, 0.12);
-  --neon: #91baa6;
-  --neon-soft: rgba(145, 186, 166, 0.12);
+  /* Ink / Typography Hierarchy */
+  --text: #e6e4dd;
+  --dim: #9898a6;
+  --muted: #60606e;
 
-  --ok: #a9c987;
-  --warn: #ffb020;
-  --danger: #ff2d55;
+  /* Disciplined Dual Accent (Ryoku Brass + Glacial Sage-Teal) */
+  --gold: #cbb88a;
+  --gold-soft: rgba(203, 184, 138, 0.12);
+  --accent: #cbb88a;
+  --accent-soft: rgba(203, 184, 138, 0.12);
+  --neon: #7eb8a8;
+  --neon-soft: rgba(126, 184, 168, 0.12);
 
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-editorial: 'Space Grotesk', 'Arial', sans-serif;
-  --font-jp: 'Noto Serif JP', serif;
+  /* Semantic Status (Muted ANSI) */
+  --ok: #8cc28b;
+  --warn: #d8a657;
+  --danger: #d95b66;
 
-  --radius-win: 8px;
-  --glow-focus: 0 0 12px rgba(200, 160, 76, 0.18), 0 0 28px rgba(0, 229, 255, 0.08);
+  /* Fish Shell Syntax Highlighting Tokens */
+  --fish-cmd: #7eb8a8;
+  --fish-err: #d95b66;
+  --fish-param: #e6e4dd;
+  --fish-flag: #cbb88a;
+  --fish-quote: #8cc28b;
+  --fish-path: #93b4d8;
+  --fish-operator: #d8a657;
+  --fish-comment: #60606e;
+  --fish-ghost: #50505e;
+
+  /* Typography & Geometry */
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-editorial: 'IBM Plex Sans', 'JetBrains Mono', system-ui, sans-serif;
+  --radius-win: 2px;
+  --radius-ctrl: 2px;
+  --bar-h: 32px;
+  --footer-h: 30px;
+  --gap: 8px;
+
+  --glow-focus: 0 14px 36px rgba(0, 0, 0, 0.68);
 }
 
-/* Future rice stubs (M3 / M4) */
+/* Future rice stubs */
 :root[data-rice="ultrakill"] {
-  --gold: #ff2d55;
-  --neon: #ff5722;
+  --gold: #e05263;
+  --accent: #e05263;
+  --border-active: #e05263;
+  --neon: #e87a48;
 }
 
 :root[data-rice="specimen"] {
-  --gold: #c6ff3d;
-  --neon: #b3122b;
+  --gold: #b8d86b;
+  --accent: #b8d86b;
+  --border-active: #b8d86b;
+  --neon: #c2515c;
 }
