@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CrtVhsOverlay } from './components/bg/CrtVhsOverlay';
 import { SystemTransition } from './components/entry/SystemTransition';
 import { WorkstationEntry } from './components/entry/WorkstationEntry';
 import { InvocationBoot } from './components/entry/InvocationBoot';
@@ -28,11 +29,16 @@ export default function App() {
   const toggleTiling = useOsStore((s) => s.toggleTiling);
   const setWorkspace = useOsStore((s) => s.setWorkspace);
   const paletteOpen = useOsStore((s) => s.paletteOpen);
+  const vhsEnabled = useOsStore((s) => s.vhsEnabled);
 
   const [plainMode, setPlainMode] = useState(isPlainLocation);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
+
+  useEffect(() => {
+    document.documentElement.dataset.vhs = vhsEnabled && !plainMode ? 'on' : 'off';
+  }, [vhsEnabled, plainMode]);
 
   useEffect(() => {
     const onPopState = () => setPlainMode(isPlainLocation());
@@ -112,6 +118,7 @@ export default function App() {
           <ToastStack />
         </>
       )}
+      {vhsEnabled && <CrtVhsOverlay />}
     </div>
   );
 }

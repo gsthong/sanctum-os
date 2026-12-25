@@ -58,6 +58,7 @@ interface OsStore {
   tiling: boolean;
   paletteOpen: boolean;
   soundEnabled: boolean;
+  vhsEnabled: boolean;
   windows: Record<string, WindowState>;
   focusedId: string | null;
   topZ: number;
@@ -81,6 +82,7 @@ interface OsStore {
   setWorkspace: (ws: 1 | 2 | 3) => void;
   togglePalette: (open?: boolean) => void;
   toggleSound: () => void;
+  toggleVhs: () => void;
   switchRice: (rice: RiceMode) => void;
   setActiveBlogSlug: (slug: string) => void;
   setActiveProjectId: (id: string | null) => void;
@@ -97,6 +99,7 @@ export const useOsStore = create<OsStore>((set, get) => ({
   tiling: false,
   paletteOpen: false,
   soundEnabled: false,
+  vhsEnabled: true,
   windows: {},
   focusedId: null,
   topZ: 12,
@@ -307,6 +310,17 @@ export const useOsStore = create<OsStore>((set, get) => ({
       title: `Audio SFX ${next ? 'Enabled' : 'Muted'}`,
       detail: next ? 'Procedural Web Audio synthesizer active' : 'Zero audio output',
       tone: next ? 'ok' : 'gold',
+    });
+  },
+
+  toggleVhs: () => {
+    const next = !get().vhsEnabled;
+    set({ vhsEnabled: next });
+    soundEngine.click(get().soundEnabled);
+    get().pushToast({
+      title: next ? 'CRT / VHS Display: ON' : 'Flat Clean Mode',
+      detail: next ? 'Convex tube mask, scanlines & tracking active' : 'Analog screen overlay disabled',
+      tone: next ? 'neon' : 'gold',
     });
   },
 

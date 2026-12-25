@@ -36,6 +36,8 @@ jobs:
       - name: Add SPA 404 fallback and .nojekyll
         run: |
           cp dist/index.html dist/404.html
+          mkdir -p dist/plain
+          cp dist/index.html dist/plain/index.html
           touch dist/.nojekyll
       - name: Setup Pages
         uses: actions/configure-pages@v5

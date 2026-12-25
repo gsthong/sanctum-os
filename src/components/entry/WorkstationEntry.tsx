@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Pause, Play, Tv, Volume2, VolumeX } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 import { PROJECTS } from '../../data/projects';
 import { useOsStore } from '../../store/osStore';
@@ -10,6 +10,8 @@ export function WorkstationEntry({ onOpenPlain }: { onOpenPlain: () => void }) {
   const skipToDesktop = useOsStore((s) => s.skipToDesktop);
   const soundEnabled = useOsStore((s) => s.soundEnabled);
   const toggleSound = useOsStore((s) => s.toggleSound);
+  const vhsEnabled = useOsStore((s) => s.vhsEnabled);
+  const toggleVhs = useOsStore((s) => s.toggleVhs);
   const [lines, setLines] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -37,6 +39,7 @@ export function WorkstationEntry({ onOpenPlain }: { onOpenPlain: () => void }) {
         <span className="entry-header-note">a personal computing space</span>
         <div className="entry-header-actions">
           <button type="button" className="text-button" onClick={onOpenPlain}>Just the résumé <ArrowUpRight size={13} /></button>
+          <button type="button" className="icon-button" onClick={toggleVhs} aria-pressed={vhsEnabled} aria-label={vhsEnabled ? 'Disable retro VHS CRT screen' : 'Enable retro VHS CRT screen'} title={vhsEnabled ? 'CRT/VHS: ON' : 'CRT/VHS: OFF'}><Tv size={15} /></button>
           <button type="button" className="icon-button" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Resume 3D animation' : 'Pause 3D animation'}>{paused ? <Play size={15} /> : <Pause size={15} />}</button>
           <button type="button" className="icon-button" onClick={toggleSound} aria-label={soundEnabled ? 'Mute sound' : 'Enable sound'}>
             {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
