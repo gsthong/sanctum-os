@@ -1,13 +1,32 @@
+// Crisp monospace ASCII artwork for Fastfetch, Codex, and Field Notes.
+// Strictly uses standard printable ASCII & Unicode box-drawing characters (no PUA glyphs).
+
+export const ARCH_SANCTUM_ASCII = [
+  '             /\\',
+  '            /  \\',
+  '           /\\   \\',
+  '          /  \\   \\',
+  '         /  /\\    \\',
+  '        /  /  \\    \\',
+  '       /  /____\\    \\',
+  '      /  /      \\    \\',
+  '     /  /  .--.  \\    \\',
+  '    /  /  /    \\  \\    \\',
+  '   /  /  |  ()  |  \\    \\',
+  '  /__/   |      |   \\____\\',
+  '         └──────┘',
+  '      sanctum // arch',
+].join('\n');
+
 export const HALO_SIGIL_ASCII = `
             .  *  .
          .   / | \\   .
-       *   -- (◎) --   *
+       *   -- (o) --   *
          '   \\ | /   '
             '  *  '
       h e x x @ a r c h
-`.trimEnd();
+`.trim();
 
-// Michelangelo-inspired reaching hands motif rendered in clean mono ASCII
 export const CREATION_HANDS_ASCII = `
          .-"-.                                              .-"-.
       _.'  _  '._                                        _.'  _  '._
@@ -17,7 +36,7 @@ export const CREATION_HANDS_ASCII = `
    \\  \\  \\   /  /  /       '---.\\___(  +  )___/.'    \\  \\  \\   /  /  /
     '. '._'_'_.' .'                 '.___.'           '. '._'_'_.' .'
       '-._____.-'         P(theta|m) ~ P(m|theta)       '-._____.-'
-`.trimEnd();
+`.trim();
 
 export const WINGED_ARCH_ASCII = `
                 __/\\__
@@ -29,4 +48,4 @@ export const WINGED_ARCH_ASCII = `
        |   |  |  |  |  |  |   |
     ───┴───┴──┴──┴──┴──┴──┴───┴───
        SANCTUM // CODEX ARCHIVE
-`.trimEnd();
+`.trim();
