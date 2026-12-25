@@ -35,10 +35,7 @@ export function SanctumDock() {
   const togglePalette = useOsStore((s) => s.togglePalette);
 
   return (
-    <aside
-      aria-label="SANCTUM Dock"
-      className="linux-dock"
-    >
+    <footer aria-label="SANCTUM status and launcher bar" className="linux-dock">
       <div className="dock-apps">
         {DOCK_ITEMS.map(({ id, label, icon: Icon }) => {
           const win = windows[id];
@@ -60,28 +57,44 @@ export function SanctumDock() {
                     : ''
               }`}
             >
-              <Icon size={19} strokeWidth={1.4} />
+              <Icon size={12} strokeWidth={1.6} />
               <span>{label}</span>
-              {isOpen && (
-                <span
-                  className="dock-running-dot"
-                />
-              )}
+              {isOpen && <span className="dock-running-dot" aria-hidden="true" />}
             </button>
           );
         })}
       </div>
 
-      <button
-        type="button"
-        onClick={() => togglePalette(true)}
-        title="Command Palette (Ctrl+K)"
-        aria-label="Open command palette"
-        className="dock-search"
-      >
-        <Search className="w-3.5 h-3.5" />
-        <span className="text-[9px]">Ctrl+K</span>
-      </button>
-    </aside>
+      <div className="dock-right">
+        <div className="dock-binds" aria-hidden="true">
+          <span>
+            <b>^K</b> rofi
+          </span>
+          <span>·</span>
+          <span>
+            <b>M-↵</b> fish
+          </span>
+          <span>·</span>
+          <span>
+            <b>M-t</b> tile
+          </span>
+          <span>·</span>
+          <span>
+            <b>M-1..3</b> ws
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => togglePalette(true)}
+          title="Rofi Command Palette (Ctrl+K)"
+          aria-label="Open command palette"
+          className="dock-search"
+        >
+          <Search size={11} />
+          <span>ROFI ^K</span>
+        </button>
+      </div>
+    </footer>
   );
 }
