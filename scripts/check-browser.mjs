@@ -126,7 +126,7 @@ try {
   await click('.sanctum-window button[aria-label^="Restore "]');
   await viewport(900, 650);
   await wait('document.querySelector(".sanctum-window").getBoundingClientRect().right <= innerWidth');
-  assert.ok(await evaluate('document.querySelector(".sanctum-window").getBoundingClientRect().bottom <= innerHeight - 95'));
+  assert.ok(await evaluate('document.querySelector(".sanctum-window").getBoundingClientRect().bottom <= innerHeight - 30'));
   await viewport(1440, 1000);
   await screenshot('projects');
   await click('button[aria-label^="Close projects/"]');
@@ -137,7 +137,7 @@ try {
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   await wait('document.querySelector(".terminal-app")?.innerText.includes("/home/hexx")');
-  assert.ok(await evaluate('document.querySelector(".terminal-app").innerText.includes("$ pwd")'));
+  assert.ok(await evaluate('(() => { const t = document.querySelector(".terminal-app").innerText; return t.includes("❯") && t.includes("pwd"); })()'));
   await screenshot('terminal');
   await click('button[aria-label="Workspace 2"]');
   await wait('document.querySelectorAll(".sanctum-window").length === 0');
@@ -163,7 +163,7 @@ try {
   await click('button[aria-label="Switch to tiled windows"]');
   await wait('document.querySelectorAll(".sanctum-window").length === 9');
   assert.ok(await evaluate(`Array.from(document.querySelectorAll('.sanctum-window')).every(win => {
-    const r = win.getBoundingClientRect(); return r.left >= 0 && r.top >= 54 && r.right <= innerWidth + 1 && r.bottom <= innerHeight - 95;
+    const r = win.getBoundingClientRect(); return r.left >= 0 && r.top >= 32 && r.right <= innerWidth + 1 && r.bottom <= innerHeight - 30;
   })`), 'All nine tiled windows must stay inside the desktop');
   await screenshot('tiled-windows');
   await evaluate(`Array.from(document.querySelectorAll('.sanctum-window button[aria-label^="Close "]')).forEach(button => button.click())`);

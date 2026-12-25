@@ -124,7 +124,7 @@ export function DesktopHome() {
                 className="primary-button"
                 onClick={() => openApp('litany')}
               >
-                <span>$ open projects</span>
+                <span>❯ open projects</span>
               </button>
               <button
                 type="button"
@@ -132,14 +132,14 @@ export function DesktopHome() {
                 onClick={() => openApp('terminal')}
               >
                 <Terminal size={12} />
-                <span>$ fish</span>
+                <span>❯ fish</span>
               </button>
               <button
                 type="button"
                 className="secondary-button"
                 onClick={() => openApp('cv')}
               >
-                <span>$ open cv</span>
+                <span>❯ open cv</span>
               </button>
             </div>
 

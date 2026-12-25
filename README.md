@@ -1,13 +1,14 @@
 # SANCTUM OS - Vo Hoang Thong (Hexx)
 
-A personal portfolio built like a small Linux workstation. Start at a warm, CSS-built CRT computer, boot into a green-black desktop, then open projects, research, notes, a virtual shell, and a readable résumé. The CRT and desktop both render a real 3D wireframe sphere, inclined orbits, and perspective floor. No 3D assets or graphics library required.
+A personal portfolio styled as an authentic Arch Linux + Hyprland + Fish 4.0 workstation in the **Ryoku-Obsidian** design system. Start at a `greetd`/`hyprlock` session lock screen with a live 3D WebGL wireframe viewport, boot through an obsidian Arch console into a sharp 32px Waybar / 30px Hyprland footer desktop with subtle CRT/VHS optical polish, and explore projects, research, field notes, a Fish 4.0 + Starship shell, btop++ telemetry, a 3-pane Yazi file browser, and a printable résumé.
 
 ## Stack
 
 - **Framework**: Vite 6 + React 19 + TypeScript
-- **Styling**: Tailwind CSS v4 + CSS custom properties (`[data-rice="sanctum"]`)
+- **Styling**: Tailwind CSS v4 + Ryoku-Obsidian semantic tokens (`[data-rice="sanctum"]`, sharp hairline borders, CRT/VHS overlay toggle)
+- **Shell & Apps**: Hyprland tiling/floating window manager, 32px Waybar, 30px footer bar, Rofi command palette, Fish 4.0 shell with live syntax highlighting, Starship RPROMPT & Fastfetch, btop++ TUI, and 3-pane Yazi file manager
 - **State**: Zustand (`src/store/osStore.ts`)
-- **Graphics**: native WebGL `GL_LINES`, 2,700 vertices; Canvas 2D fallback. CSS creates the computer, desk, lamp, and room. This is a stylized reconstruction, not the photorealistic footage from the reference.
+- **Graphics**: Native WebGL `GL_LINES` (2,700+ vertices) with Canvas 2D fallback; no heavy 3D libraries required
 - **Audio**: Procedural Web Audio API synthesizer (`src/lib/audio.ts`, muted by default)
 
 ## Local Development
