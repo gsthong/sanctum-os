@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 import { CrtVhsOverlay } from './components/bg/CrtVhsOverlay';
+import { InvocationBoot } from './components/entry/InvocationBoot';
 import { SystemTransition } from './components/entry/SystemTransition';
 import { WorkstationEntry } from './components/entry/WorkstationEntry';
-import { InvocationBoot } from './components/entry/InvocationBoot';
 import { PlainPortfolio } from './components/plain/PlainPortfolio';
 import { CommandPalette } from './components/shell/CommandPalette';
+import { DesktopHome } from './components/shell/DesktopHome';
 import { MobileShell } from './components/shell/MobileShell';
 import { SanctumDock } from './components/shell/SanctumDock';
 import { ToastStack } from './components/shell/ToastStack';
 import { Waybar } from './components/shell/Waybar';
 import { WindowManager } from './components/shell/WindowManager';
-import { DesktopHome } from './components/shell/DesktopHome';
 import { useOsStore } from './store/osStore';
 
 const baseRoot = import.meta.env.BASE_URL.replace(/\/+$/, '');
@@ -27,6 +27,7 @@ export default function App() {
   const openApp = useOsStore((s) => s.openApp);
   const togglePalette = useOsStore((s) => s.togglePalette);
   const toggleTiling = useOsStore((s) => s.toggleTiling);
+  const toggleVhs = useOsStore((s) => s.toggleVhs);
   const setWorkspace = useOsStore((s) => s.setWorkspace);
   const paletteOpen = useOsStore((s) => s.paletteOpen);
   const vhsEnabled = useOsStore((s) => s.vhsEnabled);
@@ -52,7 +53,7 @@ export default function App() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Global desktop keyboard shortcuts (browser-safe: Ctrl+K, Alt+Enter, Alt+T, Alt+1/2/3)
+  // Global desktop keyboard shortcuts (Ctrl+K, Alt+Enter, Alt+T, Alt+V, Alt+1/2/3)
   useEffect(() => {
     if (plainMode || stage !== 'desktop') return;
 
@@ -72,6 +73,11 @@ export default function App() {
         toggleTiling();
         return;
       }
+      if (e.altKey && e.key.toLowerCase() === 'v') {
+        e.preventDefault();
+        toggleVhs();
+        return;
+      }
       if (e.altKey && (e.key === '1' || e.key === '2' || e.key === '3')) {
         e.preventDefault();
         setWorkspace(Number(e.key) as 1 | 2 | 3);
@@ -80,7 +86,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [openApp, plainMode, setWorkspace, stage, togglePalette, toggleTiling]);
+  }, [openApp, plainMode, setWorkspace, stage, togglePalette, toggleTiling, toggleVhs]);
 
   const navigatePlain = (enable: boolean) => {
     const targetUrl = enable ? `${baseRoot}/plain` : `${baseRoot || ''}/`;
@@ -93,7 +99,13 @@ export default function App() {
   }
 
   return (
-    <div className={stage === 'lock' ? 'entry-root relative w-full min-h-full' : 'relative w-full h-full overflow-hidden'}>
+    <div
+      className={
+        stage === 'lock'
+          ? 'entry-root relative w-full min-h-full'
+          : 'relative w-full h-full overflow-hidden'
+      }
+    >
       {stage === 'desktop' && <div className="desktop-backdrop" aria-hidden="true" />}
 
       {stage === 'lock' && <WorkstationEntry onOpenPlain={() => navigatePlain(true)} />}
@@ -103,16 +115,16 @@ export default function App() {
       {stage === 'desktop' && (
         <>
           <div inert={paletteOpen}>
-          {isMobile ? (
-            <MobileShell onOpenPlain={() => navigatePlain(true)} />
-          ) : (
-            <>
-              <Waybar onOpenPlain={() => navigatePlain(true)} />
-              <DesktopHome />
-              <SanctumDock />
-              <WindowManager />
-            </>
-          )}
+            {isMobile ? (
+              <MobileShell onOpenPlain={() => navigatePlain(true)} />
+            ) : (
+              <>
+                <Waybar onOpenPlain={() => navigatePlain(true)} />
+                <DesktopHome />
+                <SanctumDock />
+                <WindowManager />
+              </>
+            )}
           </div>
           <CommandPalette onOpenPlain={() => navigatePlain(true)} />
           <ToastStack />

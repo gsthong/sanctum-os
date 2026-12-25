@@ -9,8 +9,8 @@ function formatTapeTime(seconds: number): string {
 
 /**
  * Full-viewport convex bulging CRT tube + analog VHS tape overlay.
- * Pure pointer-events: none sibling layer so fixed positioning and
- * window drag/resize hit-testing remain completely untouched.
+ * Pure pointer-events: none sibling layer calibrated with a gentle barrel
+ * curve so the 32px Waybar and 30px Bottom Footer are never clipped.
  */
 export function CrtVhsOverlay() {
   const [elapsed, setElapsed] = useState(0);
@@ -24,9 +24,12 @@ export function CrtVhsOverlay() {
     return () => clearInterval(id);
   }, []);
 
+  const aperturePath =
+    'M 14 8 Q 500 1 986 8 Q 995 14 995 26 Q 999 500 995 974 Q 995 986 986 992 Q 500 999 14 992 Q 5 986 5 974 Q 1 500 5 26 Q 5 14 14 8 Z';
+
   return (
     <div className="crt-vhs-overlay no-print" aria-hidden="true">
-      {/* Fine horizontal scanlines + subtle RGB phosphor aperture grille */}
+      {/* Crisp low-mud scanlines + subtle aperture grille */}
       <div className="crt-scanlines-global" />
 
       {/* Slow analog VHS tracking distortion band (WCAG-safe, zero rapid flash) */}
@@ -38,40 +41,31 @@ export function CrtVhsOverlay() {
       {/* Convex glass dome specular highlight & barrel edge falloff */}
       <div className="crt-glass-bulge" />
 
-      {/* Bulging convex CRT tube mask (bowed quadratic Bezier cutout) */}
-      <svg
-        viewBox="0 0 1000 1000"
-        preserveAspectRatio="none"
-        className="crt-barrel-frame"
-      >
+      {/* Neutral obsidian convex CRT tube mask */}
+      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="crt-barrel-frame">
         <path
           fillRule="evenodd"
-          fill="#060807"
-          d="M 0 0 H 1000 V 1000 H 0 Z M 24 14 Q 500 2 976 14 Q 992 22 992 40 Q 998 500 992 960 Q 992 978 976 986 Q 500 998 24 986 Q 8 978 8 960 Q 2 500 8 40 Q 8 22 24 14 Z"
+          fill="#050507"
+          d={`M 0 0 H 1000 V 1000 H 0 Z ${aperturePath}`}
         />
         {/* Recessed matte tube inner shadow lip */}
+        <path fill="none" stroke="rgba(0,0,0,0.78)" strokeWidth="7" d={aperturePath} />
+        {/* Subtle neutral glass rim specular reflections */}
         <path
           fill="none"
-          stroke="rgba(0,0,0,0.82)"
-          strokeWidth="10"
-          d="M 24 14 Q 500 2 976 14 Q 992 22 992 40 Q 998 500 992 960 Q 992 978 976 986 Q 500 998 24 986 Q 8 978 8 960 Q 2 500 8 40 Q 8 22 24 14 Z"
-        />
-        {/* Subtle curved glass rim reflection along top-left & bottom-right */}
-        <path
-          fill="none"
-          stroke="rgba(210, 224, 185, 0.16)"
-          strokeWidth="2.2"
-          d="M 26 16 Q 500 4 974 16 Q 990 24 990 42 Q 996 500 990 958"
-        />
-        <path
-          fill="none"
-          stroke="rgba(165, 200, 175, 0.08)"
+          stroke="rgba(230, 228, 221, 0.12)"
           strokeWidth="1.6"
-          d="M 974 984 Q 500 996 26 984 Q 10 976 10 958 Q 4 500 10 42"
+          d="M 16 10 Q 500 3 984 10 Q 993 16 993 28 Q 997 500 993 972"
+        />
+        <path
+          fill="none"
+          stroke="rgba(126, 184, 168, 0.08)"
+          strokeWidth="1.4"
+          d="M 984 990 Q 500 997 16 990 Q 7 984 7 972 Q 3 500 7 28"
         />
       </svg>
 
-      {/* Non-blocking vintage VCR / VHS OSD readout (desktop bottom-left corner) */}
+      {/* Non-blocking vintage VCR / VHS OSD readout safely above the 30px footer */}
       <div className="vhs-osd">
         <span className="vhs-osd-play">PLAY &#9654;</span>
         <span className="vhs-osd-mode">SP</span>

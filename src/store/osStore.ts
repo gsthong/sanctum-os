@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { soundEngine } from '../lib/audio';
+import { desktopBounds, fitWindow } from '../lib/windowLayout';
 
 export type Stage = 'lock' | 'portal' | 'boot' | 'desktop';
 export type RiceMode = 'sanctum' | 'ultrakill' | 'specimen';
@@ -39,15 +40,15 @@ export const APP_META: Record<
   AppId,
   { title: string; label: string; defaultW: number; defaultH: number }
 > = {
-  profile: { title: 'about.md - Vo Hoang Thong', label: 'about', defaultW: 740, defaultH: 560 },
-  litany: { title: 'projects/ - Selected work', label: 'projects', defaultW: 800, defaultH: 580 },
-  codex: { title: 'research/ - iTwin Lab', label: 'research', defaultW: 740, defaultH: 560 },
-  blog: { title: 'field-notes // Technical Blog', label: 'blog', defaultW: 760, defaultH: 560 },
-  relics: { title: 'awards.md - Honors & Leadership', label: 'awards', defaultW: 660, defaultH: 520 },
-  terminal: { title: 'kitty // hexx@arch:~', label: 'terminal', defaultW: 700, defaultH: 500 },
-  btop: { title: 'btop // sanctum-telemetry', label: 'btop', defaultW: 640, defaultH: 460 },
-  files: { title: 'yazi // /home/hexx', label: 'files', defaultW: 680, defaultH: 480 },
-  cv: { title: 'cv.pdf // Vo Hoang Thong', label: 'cv', defaultW: 680, defaultH: 580 },
+  profile: { title: 'about.md - Vo Hoang Thong', label: 'about', defaultW: 760, defaultH: 560 },
+  litany: { title: 'projects/ - Selected work', label: 'projects', defaultW: 820, defaultH: 580 },
+  codex: { title: 'research/ - iTwin Lab', label: 'research', defaultW: 760, defaultH: 560 },
+  blog: { title: 'field-notes // Technical Blog', label: 'blog', defaultW: 780, defaultH: 560 },
+  relics: { title: 'awards.md - Honors & Leadership', label: 'awards', defaultW: 680, defaultH: 520 },
+  terminal: { title: 'kitty // hexx@arch:~ (fish)', label: 'terminal', defaultW: 740, defaultH: 520 },
+  btop: { title: 'btop // sanctum-telemetry', label: 'btop', defaultW: 680, defaultH: 480 },
+  files: { title: 'yazi // /home/hexx', label: 'files', defaultW: 740, defaultH: 500 },
+  cv: { title: 'cv.pdf // Vo Hoang Thong', label: 'cv', defaultW: 700, defaultH: 580 },
 };
 
 interface OsStore {
@@ -166,12 +167,19 @@ export const useOsStore = create<OsStore>((set, get) => ({
     const meta = APP_META[appId];
     const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
     const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+    const area = desktopBounds(vw, vh);
     const count = Object.keys(state.windows).length;
-    const offset = (count % 5) * 26;
-    const w = Math.min(meta.defaultW, Math.max(360, vw - 120));
-    const h = Math.min(meta.defaultH, Math.max(260, vh - 180));
-    const x = Math.max(20, Math.min((vw - w) / 2 + offset, vw - w - 20));
-    const y = Math.max(64, Math.min(90 + offset, vh - h - 105));
+    const offset = (count % 5) * 24;
+    const fitted = fitWindow(
+      {
+        x: area.x + Math.max(0, (area.w - meta.defaultW) / 2) + offset,
+        y: area.y + 18 + offset,
+        w: meta.defaultW,
+        h: meta.defaultH,
+      },
+      vw,
+      vh
+    );
 
     set({
       ...updates,
@@ -181,10 +189,10 @@ export const useOsStore = create<OsStore>((set, get) => ({
           id: appId,
           appId,
           title: meta.title,
-          x,
-          y,
-          w,
-          h,
+          x: fitted.x,
+          y: fitted.y,
+          w: fitted.w,
+          h: fitted.h,
           zIndex: nextZ,
           minimized: false,
           maximized: false,
@@ -199,7 +207,9 @@ export const useOsStore = create<OsStore>((set, get) => ({
     soundEngine.windowClose(state.soundEnabled);
     const next = { ...state.windows };
     delete next[id];
-    const remaining = Object.values(next).filter((w) => !w.minimized && w.workspace === state.activeWorkspace);
+    const remaining = Object.values(next).filter(
+      (w) => !w.minimized && w.workspace === state.activeWorkspace
+    );
     const nextFocus = remaining.sort((a, b) => b.zIndex - a.zIndex)[0]?.id ?? null;
     set({ windows: next, focusedId: nextFocus });
   },
@@ -319,7 +329,9 @@ export const useOsStore = create<OsStore>((set, get) => ({
     soundEngine.click(get().soundEnabled);
     get().pushToast({
       title: next ? 'CRT / VHS Display: ON' : 'Flat Clean Mode',
-      detail: next ? 'Convex tube mask, scanlines & tracking active' : 'Analog screen overlay disabled',
+      detail: next
+        ? 'Convex tube mask, scanlines & tracking active'
+        : 'Analog optical overlay disabled',
       tone: next ? 'neon' : 'gold',
     });
   },
@@ -330,7 +342,11 @@ export const useOsStore = create<OsStore>((set, get) => ({
     if (rice === 'sanctum') {
       document.documentElement.setAttribute('data-rice', 'sanctum');
       set({ rice: 'sanctum' });
-      state.pushToast({ title: 'Theme: SANCTUM', detail: 'Phosphor green / warm graphite', tone: 'gold' });
+      state.pushToast({
+        title: 'Theme: RYOKU-OBSIDIAN',
+        detail: 'Matte obsidian, warm brass & sage-teal accents',
+        tone: 'gold',
+      });
       return;
     }
     state.pushToast({
