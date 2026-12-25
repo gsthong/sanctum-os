@@ -1,7 +1,7 @@
 import { ReactNode, useRef } from 'react';
 import { Maximize2, Minimize2, Minus, X } from 'lucide-react';
-import { WindowState, useOsStore } from '../../store/osStore';
 import { desktopBounds, fitWindow } from '../../lib/windowLayout';
+import { WindowState, useOsStore } from '../../store/osStore';
 
 interface WindowFrameProps {
   win: WindowState;
@@ -45,7 +45,11 @@ export function WindowFrame({ win, tiledRect, focused, children, viewport }: Win
     const onMove = (ev: PointerEvent) => {
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
-      const next = fitWindow({ ...rect, x: origX + dx, y: origY + dy }, window.innerWidth, window.innerHeight);
+      const next = fitWindow(
+        { ...rect, x: origX + dx, y: origY + dy },
+        window.innerWidth,
+        window.innerHeight
+      );
       moveWindow(win.id, next.x, next.y);
     };
 
@@ -75,9 +79,15 @@ export function WindowFrame({ win, tiledRect, focused, children, viewport }: Win
 
     const onMove = (ev: PointerEvent) => {
       const area = desktopBounds(window.innerWidth, window.innerHeight);
-      const next = fitWindow({ ...rect,
-        w: Math.min(area.x + area.w - rect.x, origW + ev.clientX - startX),
-        h: Math.min(area.y + area.h - rect.y, origH + ev.clientY - startY) }, window.innerWidth, window.innerHeight);
+      const next = fitWindow(
+        {
+          ...rect,
+          w: Math.min(area.x + area.w - rect.x, origW + ev.clientX - startX),
+          h: Math.min(area.y + area.h - rect.y, origH + ev.clientY - startY),
+        },
+        window.innerWidth,
+        window.innerHeight
+      );
       resizeWindow(win.id, next.x, next.y, next.w, next.h);
     };
 
@@ -109,7 +119,7 @@ export function WindowFrame({ win, tiledRect, focused, children, viewport }: Win
       aria-label={win.title}
       onFocusCapture={() => focusWindow(win.id)}
     >
-      {/* Sleek Dark Titlebar */}
+      {/* Slim 30px Hyprland / Quickshell Titlebar */}
       <div
         onPointerDown={startDrag}
         onDoubleClick={() => toggleMaximize(win.id)}
@@ -118,60 +128,76 @@ export function WindowFrame({ win, tiledRect, focused, children, viewport }: Win
         onKeyDown={(event) => {
           if (!event.altKey || !event.key.startsWith('Arrow') || tiling || win.maximized) return;
           event.preventDefault();
-          const next = fitWindow({ ...rect,
-            x: rect.x + (event.key === 'ArrowRight' ? 20 : event.key === 'ArrowLeft' ? -20 : 0),
-            y: rect.y + (event.key === 'ArrowDown' ? 20 : event.key === 'ArrowUp' ? -20 : 0) }, viewport.w, viewport.h);
+          const next = fitWindow(
+            {
+              ...rect,
+              x: rect.x + (event.key === 'ArrowRight' ? 20 : event.key === 'ArrowLeft' ? -20 : 0),
+              y: rect.y + (event.key === 'ArrowDown' ? 20 : event.key === 'ArrowUp' ? -20 : 0),
+            },
+            viewport.w,
+            viewport.h
+          );
           moveWindow(win.id, next.x, next.y);
         }}
-        className={`window-titlebar h-10 px-3 border-b flex items-center justify-between gap-2 shrink-0 select-none ${
+        className={`window-titlebar h-[30px] px-2.5 border-b flex items-center justify-between gap-2 shrink-0 select-none ${
           tiling || win.maximized ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
         } ${
           focused
-            ? 'bg-[#0E111A] border-[var(--gold)]/35'
-            : 'bg-[#080A10] border-[var(--line)]'
+            ? 'bg-[var(--surface-2)] border-[var(--line-strong)]'
+            : 'bg-[var(--bg-panel)] border-[var(--line)]'
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
           <span
-            className={`w-2 h-2 rotate-45 shrink-0 ${
-              focused ? 'bg-[var(--gold)]' : 'bg-[var(--line-strong)]'
+            className={`w-1.5 h-1.5 shrink-0 ${
+              focused ? 'bg-[var(--gold)]' : 'bg-[var(--muted)]'
             }`}
+            aria-hidden="true"
           />
-          <span className="text-[11px] tracking-wide truncate text-[var(--text)]/90">
+          <span
+            className={`text-[11px] tracking-wide truncate ${
+              focused ? 'text-[var(--text)] font-medium' : 'text-[var(--dim)]'
+            }`}
+          >
             {win.title}
           </span>
+          {tiling && !win.maximized && (
+            <span className="text-[9px] text-[var(--muted)] uppercase tracking-wider shrink-0">
+              [tiled]
+            </span>
+          )}
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-0.5 shrink-0">
           <button
             type="button"
             onClick={() => minimizeWindow(win.id)}
             aria-label={`Minimize ${win.title}`}
-            className="p-1 text-[var(--dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] cursor-pointer"
+            className="w-6 h-5 flex items-center justify-center rounded-[2px] text-[var(--dim)] hover:text-[var(--text)] hover:bg-[var(--surface-3)]"
           >
-            <Minus className="w-3 h-3" />
+            <Minus size={11} />
           </button>
           <button
             type="button"
             onClick={() => toggleMaximize(win.id)}
             aria-label={win.maximized ? `Restore ${win.title}` : `Maximize ${win.title}`}
-            className="p-1 text-[var(--dim)] hover:text-[var(--neon)] hover:bg-[var(--surface-2)] cursor-pointer"
+            className="w-6 h-5 flex items-center justify-center rounded-[2px] text-[var(--dim)] hover:text-[var(--neon)] hover:bg-[var(--surface-3)]"
           >
-            {win.maximized ? <Minimize2 className="w-3 h-3" /> : <Maximize2 className="w-3 h-3" />}
+            {win.maximized ? <Minimize2 size={11} /> : <Maximize2 size={11} />}
           </button>
           <button
             type="button"
             onClick={() => closeWindow(win.id)}
             aria-label={`Close ${win.title}`}
-            className="p-1 text-[var(--dim)] hover:text-[var(--danger)] hover:bg-[var(--surface-2)] cursor-pointer"
+            className="w-6 h-5 flex items-center justify-center rounded-[2px] text-[var(--dim)] hover:text-[var(--danger)] hover:bg-[var(--surface-3)]"
           >
-            <X className="w-3 h-3" />
+            <X size={11} />
           </button>
         </div>
       </div>
 
-      {/* App Content */}
-      <div className="flex-1 min-h-0 overflow-hidden bg-[var(--surface)]/80">{children}</div>
+      {/* App Content Surface */}
+      <div className="flex-1 min-h-0 overflow-hidden bg-[var(--surface)]">{children}</div>
 
       {/* Bottom-right resize grip in floating mode */}
       {!tiling && !win.maximized && (
@@ -182,9 +208,15 @@ export function WindowFrame({ win, tiledRect, focused, children, viewport }: Win
           onKeyDown={(event) => {
             if (!event.key.startsWith('Arrow')) return;
             event.preventDefault();
-            const next = fitWindow({ ...rect,
-              w: rect.w + (event.key === 'ArrowRight' ? 20 : event.key === 'ArrowLeft' ? -20 : 0),
-              h: rect.h + (event.key === 'ArrowDown' ? 20 : event.key === 'ArrowUp' ? -20 : 0) }, viewport.w, viewport.h);
+            const next = fitWindow(
+              {
+                ...rect,
+                w: rect.w + (event.key === 'ArrowRight' ? 20 : event.key === 'ArrowLeft' ? -20 : 0),
+                h: rect.h + (event.key === 'ArrowDown' ? 20 : event.key === 'ArrowUp' ? -20 : 0),
+              },
+              viewport.w,
+              viewport.h
+            );
             resizeWindow(win.id, next.x, next.y, next.w, next.h);
           }}
           title="Drag to resize"

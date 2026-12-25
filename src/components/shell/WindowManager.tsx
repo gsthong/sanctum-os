@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
+import { tileWindows } from '../../lib/windowLayout';
 import { useOsStore, WindowState } from '../../store/osStore';
-import { WindowFrame } from './WindowFrame';
+import { AwardsApp } from '../apps/AwardsApp';
+import { BlogApp } from '../apps/BlogApp';
+import { BtopApp } from '../apps/BtopApp';
+import { CvApp } from '../apps/CvApp';
+import { FilesApp } from '../apps/FilesApp';
 import { ProfileApp } from '../apps/ProfileApp';
 import { ProjectsApp } from '../apps/ProjectsApp';
 import { ResearchApp } from '../apps/ResearchApp';
-import { BlogApp } from '../apps/BlogApp';
-import { AwardsApp } from '../apps/AwardsApp';
 import { TerminalApp } from '../apps/TerminalApp';
-import { BtopApp } from '../apps/BtopApp';
-import { FilesApp } from '../apps/FilesApp';
-import { CvApp } from '../apps/CvApp';
-import { tileWindows } from '../../lib/windowLayout';
+import { WindowFrame } from './WindowFrame';
 
 function renderAppContent(win: WindowState) {
   switch (win.appId) {
@@ -62,7 +62,11 @@ export function WindowManager() {
 
   const tiledRects = useMemo(() => {
     if (!tiling) return {};
-    return tileWindows(visibleWins.map((win) => win.id), viewport.w, viewport.h);
+    return tileWindows(
+      visibleWins.map((win) => win.id),
+      viewport.w,
+      viewport.h
+    );
   }, [tiling, visibleWins, viewport.w, viewport.h]);
 
   if (visibleWins.length === 0) {
